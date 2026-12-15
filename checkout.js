@@ -1,24 +1,55 @@
 (() => {
- const bag=JSON.parse(localStorage.getItem('btf-bag')||'[]');
- const money=n=>'GH₵'+Number(n).toFixed(2);
- const items=document.getElementById('summaryItems');
- if(!bag.length){items.innerHTML='<p style="font-size:12px;color:#777;line-height:1.7">Your bag is empty. <a href="shop.html" style="text-decoration:underline">Return to the collection</a>.</p>';}
- else items.innerHTML=bag.map(item=>`<div class="summary-item"><img src="images/shirt-${item.colour}-front.jpeg" alt=""><div><h3>${item.name}</h3><p>${item.colour} · Size ${item.size}</p><p>Qty: ${item.qty}</p></div><strong>${money(item.price*item.qty)}</strong></div>`).join('');
- const subtotal=bag.reduce((n,x)=>n+x.price*x.qty,0);
- const delivery=()=>Number(document.querySelector('input[name="delivery"]:checked')?.value||0);
- const processing=()=>Math.round((subtotal+delivery())*0.0295*100)/100;
- function totals(){document.getElementById('subtotal').textContent=money(subtotal);document.getElementById('delivery').textContent=money(delivery());document.getElementById('processing').textContent=money(processing());document.getElementById('total').textContent=money(subtotal+delivery()+processing())}
- document.querySelectorAll('input[name="delivery"]').forEach(x=>x.addEventListener('change',totals));totals();
- const modal=document.getElementById('checkoutModal');
- document.getElementById('payButton').addEventListener('click',()=>{
-   const required=['email','phone','firstName','lastName','address','city'];
-   let valid=true;required.forEach(id=>{const el=document.getElementById(id);if(!el.value.trim()||((id==='email')&&!el.value.includes('@'))){el.style.borderColor='#a33';valid=false}else el.style.borderColor='#dcdcdc'});
-   if(!bag.length){alert('Your bag is empty.');return}
-   if(!valid){document.querySelector('.checkout-main').scrollIntoView({behavior:'smooth'});return}
-   const order={customer:Object.fromEntries(required.map(id=>[id,document.getElementById(id).value])),region:document.getElementById('region').value,note:document.getElementById('note').value,items:bag,subtotal,delivery:delivery(),processing:processing(),total:subtotal+delivery()+processing()};
-   localStorage.setItem('btf-pending-order',JSON.stringify(order));
-   modal.classList.add('open');
- });
- const close=()=>{modal.classList.remove('open');location.href='shop.html'};
- document.getElementById('modalClose').addEventListener('click',close);document.getElementById('modalOkay').addEventListener('click',close);
+  const money = value => `GH₵${Number(value).toFixed(2)}`;
+  const bag = (() => { try { return JSON.parse(localStorage.getItem("btf-bag") || "[]"); } catch(_) { return []; } })();
+  const itemsRoot = document.getElementById("summaryItems");
+  const subtotal = bag.reduce((sum,item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
+  const delivery = () => Number(document.querySelector('input[name="delivery"]:checked')?.value || 0);
+  const processingFee = () => Math.round((subtotal + delivery()) * 0.0295 * 100) / 100;
+  if (!bag.length) {
+    itemsRoot.innerHTML = `<p class="empty-summary">Your bag is empty. <a href="shop.html">Return to the collection.</a></p>`;
+  } else {
+    itemsRoot.innerHTML = bag.map(item => `<div class="summary-item"><img src="${item.image || `images/shirt-${(item.colour||"black").toLowerCase()}-front.jpeg`}" alt=""><div><h3>${item.name}</h3><p>${item.colour || ""}${item.size ? ` · Size ${item.size}` : ""}</p><p>Quantity: ${item.qty}</p></div><strong>${money(item.price * item.qty)}</strong></div>`).join("");
+  }
+  function renderTotals() {
+    const fee = processingFee();
+    document.getElementById("subtotal").textContent = money(subtotal);
+    document.getElementById("delivery").textContent = money(delivery());
+    document.getElementById("processing").textContent = money(fee);
+    document.getElementById("total").textContent = money(subtotal + delivery() + fee);
+  }
+  document.querySelectorAll('input[name="delivery"]').forEach(input => input.addEventListener("change", renderTotals));
+  renderTotals();
+
+  const jvoModal = document.getElementById("jvoModal");
+  document.querySelectorAll("[data-jvo-open]").forEach(link => link.addEventListener("click", event => { event.preventDefault(); jvoModal.classList.add("open"); }));
+  document.querySelector(".jvo-close")?.addEventListener("click", () => jvoModal.classList.remove("open"));
+  jvoModal?.addEventListener("click", event => { if(event.target === jvoModal) jvoModal.classList.remove("open"); });
+  document.addEventListener("keydown", event => { if(event.key === "Escape") { jvoModal?.classList.remove("open"); document.getElementById("checkoutModal")?.classList.remove("open"); } });
+
+  const modal = document.getElementById("checkoutModal");
+  document.getElementById("checkoutForm").addEventListener("submit", event => {
+    event.preventDefault();
+    if (!bag.length) { alert("Your bag is empty. Please return to the collection."); return; }
+    const ids = ["email","phone","firstName","lastName","address","city"];
+    let valid = true;
+    ids.forEach(id => {
+      const field = document.getElementById(id);
+      if (!field.value.trim() || (id === "email" && !field.value.includes("@"))) { field.style.borderColor = "#a33"; valid = false; }
+      else field.style.borderColor = "#dcdcdc";
+    });
+    if (!valid) return;
+    const order = {
+      customer: Object.fromEntries(ids.map(id => [id, document.getElementById(id).value.trim()])),
+      region: document.getElementById("region").value,
+      note: document.getElementById("note").value,
+      items: bag, subtotal, delivery: delivery(), processingFee: processingFee(),
+      total: subtotal + delivery() + processingFee()
+    };
+    localStorage.setItem("btf-pending-order", JSON.stringify(order));
+    modal.classList.add("open");
+  });
+  const returnToShop = () => { modal.classList.remove("open"); location.href = "shop.html"; };
+  document.getElementById("modalClose").addEventListener("click", returnToShop);
+  document.getElementById("modalOkay").addEventListener("click", returnToShop);
+  modal.addEventListener("click", event => { if(event.target === modal) modal.classList.remove("open"); });
 })();

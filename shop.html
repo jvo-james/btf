@@ -1,19 +1,79 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shop Clothing | BORNTOFLEX</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="shop.css"></head>
-<body class="shop-page"><div class="utility-bar"><div class="utility-inner"><span>GHANA&nbsp; / &nbsp;GHS ₵</span><span>Complimentary delivery on orders over GH₵700</span><a href="index.html#contact">Contact</a></div></div>
-<header class="site-header header-solid" id="siteHeader"><button class="mobile-menu icon-button" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button><a class="wordmark" href="index.html">BORNTOFLEX</a><nav class="main-nav"><a href="shop.html">New Arrivals</a><a href="shop.html">Clothing</a><a href="index.html#stories">The Stories</a><a href="index.html#brand">Our World</a><a href="shop.html">Shop All</a></nav><div class="header-tools"><button class="icon-button search-open" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button><a class="icon-button account-link" href="checkout.html" aria-label="Account"><i class="fa-regular fa-user"></i></a><a class="icon-button bag-link" href="checkout.html" aria-label="Shopping bag"><i class="fa-solid fa-bag-shopping"></i><span class="bag-count">0</span></a></div></header>
-<main class="shop-main">
-  <div class="shop-breadcrumb">HOME&nbsp; / &nbsp;CLOTHING</div>
-  <section class="shop-intro"><div><p class="eyebrow">BORNTOFLEX CLOTHING</p><h1>Clothing</h1></div><p>Pieces for the way you move. Discover the first BORNTOFLEX collection, with more categories and new arrivals coming soon.</p></section>
-  <div class="shop-toolbar"><div class="fit-links"><a class="active" href="shop.html">All Clothing</a><a href="shop.html?category=shirts">Shirts</a><a href="#coming-soon">Coming Soon</a></div><button id="filterToggle"><i class="fa-solid fa-sliders"></i> Filter & Sort</button></div>
-  <div class="shop-count"><span id="resultCount">Showing 2 pieces</span><span>THE FIRST COLLECTION</span></div>
-  <section class="product-grid" id="productGrid">
-    <article class="product-card" data-color="White" data-name="BORNTOFLEX Signature Shirt White" data-price="350"><a class="product-image" href="product.html?variant=white"><img src="images/shirt-white-front.jpeg" alt="BORNTOFLEX signature shirt in white"><img class="alternate" src="images/shirt-white-back.jpeg" alt="Back of white BORNTOFLEX shirt"></a><div class="product-info"><p class="product-brand">BORNTOFLEX</p><a class="product-name" href="product.html?variant=white">Signature Shirt</a><p class="product-colour">White</p><div class="swatch-row"><button class="swatch selected" style="--swatch:#eee" aria-label="White"></button><button class="swatch" style="--swatch:#111" aria-label="Black" onclick="location.href='product.html?variant=black'"></button></div><div class="product-price">GH₵350.00</div></div></article>
-    <article class="product-card" data-color="Black" data-name="BORNTOFLEX Signature Shirt Black" data-price="350"><a class="product-image" href="product.html?variant=black"><img src="images/shirt-black-front.jpeg" alt="BORNTOFLEX signature shirt in black"><img class="alternate" src="images/shirt-black-back.jpeg" alt="Back of black BORNTOFLEX shirt"></a><div class="product-info"><p class="product-brand">BORNTOFLEX</p><a class="product-name" href="product.html?variant=black">Signature Shirt</a><p class="product-colour">Black</p><div class="swatch-row"><button class="swatch" style="--swatch:#eee" aria-label="White" onclick="location.href='product.html?variant=white'"></button><button class="swatch selected" style="--swatch:#111" aria-label="Black"></button></div><div class="product-price">GH₵350.00</div></div></article>
-  </section>
-  <section class="coming-soon" id="coming-soon"><p class="eyebrow">THE COLLECTION WILL GROW</p><h2>More to come.</h2><p>New pieces and categories will find their place here.</p><a href="index.html#brand" class="text-link">Discover BORNTOFLEX</a></section>
-</main>
-<footer class="site-footer"><div class="footer-top"><div class="footer-brand"><a class="wordmark" href="index.html">BORNTOFLEX</a><p>Born with a vision.<br>Built with confidence.</p></div><div><h3>Customer Care</h3><a href="mailto:hello@borntoflex.com">Contact us</a><a href="checkout.html">Delivery & returns</a></div><div><h3>Explore</h3><a href="shop.html">Shop all</a><a href="index.html#brand">Our story</a></div><div><h3>Follow Along</h3><a href="#">Instagram</a><a href="#">TikTok</a></div></div><div class="footer-bottom"><span>© BORNTOFLEX 2026</span><span>Made in Ghana</span><span>Terms &nbsp; Privacy</span></div></footer>
-<div class="filter-backdrop" id="filterBackdrop"></div><aside class="filter-drawer" id="filterDrawer"><button class="drawer-close icon-button" id="filterClose" aria-label="Close filters"><i class="fa-solid fa-xmark"></i></button><h2>Filter & Sort</h2><div class="filter-group"><h3>Sort by</h3><label><input type="radio" name="sort" value="recommended" checked> Recommended</label><label><input type="radio" name="sort" value="price"> Price: Low to High</label></div><div class="filter-group"><h3>Colour</h3><label><input type="checkbox" value="White" class="colour-filter"> White</label><label><input type="checkbox" value="Black" class="colour-filter"> Black</label></div><div class="filter-actions"><button id="clearFilters">Clear all</button><button id="applyFilters">View results</button></div></aside>
-<div class="search-panel" id="searchPanel" aria-hidden="true"><button class="search-close icon-button" aria-label="Close search"><i class="fa-solid fa-xmark"></i></button><form action="shop.html"><label for="siteSearch">What are you looking for?</label><div><input id="siteSearch" name="q" placeholder="Search BORNTOFLEX"><button><i class="fa-solid fa-magnifying-glass"></i></button></div></form></div><div class="mobile-drawer" id="mobileDrawer"><button class="drawer-close icon-button"><i class="fa-solid fa-xmark"></i></button><a href="shop.html">New Arrivals</a><a href="shop.html">Clothing</a><a href="index.html#stories">The Stories</a><a href="index.html#brand">Our World</a></div>
-<script src="script.js"></script><script src="shop.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clothing | BORNTOFLEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="shop.css">
+</head>
+<body class="catalogue-page">
+  <header class="site-header header-solid" id="siteHeader">
+    <button class="mobile-menu icon-button" type="button" aria-label="Open navigation"><i class="fa-solid fa-bars-staggered"></i></button>
+    <a class="wordmark" href="index.html">BORNTOFLEX</a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="shop.html?category=new">New Arrivals</a><a href="shop.html">Clothing</a><a href="shop.html?category=shirts">Shirts</a><a href="shop.html?category=sweatshirts">Sweatshirts</a><a href="index.html#the-story">Our Story</a></nav>
+    <div class="header-tools"><button class="icon-button search-open" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button><a class="icon-button account-link" href="checkout.html" aria-label="Account"><i class="fa-regular fa-user"></i></a><button class="icon-button cart-open bag-link" aria-label="Open shopping bag"><i class="fa-solid fa-bag-shopping"></i><span class="bag-count">0</span></button></div>
+  </header>
+
+  <main class="shop-main">
+    <div class="shop-breadcrumb"><a href="index.html">HOME</a><span>/</span><span>CLOTHING</span></div>
+    <section class="shop-intro">
+      <div><p class="section-kicker">THE BORNTOFLEX WARDROBE</p><h1>Clothing</h1></div>
+      <p>Explore the pieces currently available and the collections on their way. The wardrobe will keep growing.</p>
+    </section>
+    <div class="shop-toolbar">
+      <nav class="category-tabs" aria-label="Shop categories">
+        <a class="active" data-category="all" href="shop.html">All pieces</a>
+        <a data-category="shirts" href="shop.html?category=shirts">Shirts</a>
+        <a data-category="sweatshirts" href="shop.html?category=sweatshirts">Sweatshirts</a>
+        <a data-category="accessories" href="shop.html?category=accessories">Accessories</a>
+      </nav>
+      <button class="filter-toggle" id="filterToggle"><i class="fa-solid fa-sliders"></i> Filter & sort</button>
+    </div>
+    <div class="shop-count"><span id="resultCount">The collection</span><span>GHANA · GHS ₵</span></div>
+    <section class="product-grid" id="productGrid">
+      <article class="product-card" data-category="shirts" data-colour="White" data-name="Signature Shirt White" data-price="350">
+        <a class="product-image" href="product.html?variant=white"><img src="images/shirt-white-front.jpeg" alt="BORNTOFLEX Signature Shirt in white"><img class="product-hover-image" src="images/shirt-white-back.jpeg" alt="Back of the white Signature Shirt"></a>
+        <div class="product-info"><p class="product-brand">BORNTOFLEX</p><a class="product-name" href="product.html?variant=white">Signature Shirt</a><p class="product-colour">White</p><div class="product-swatches"><a class="swatch selected" href="product.html?variant=white" aria-label="White"></a><a class="swatch swatch-black" href="product.html?variant=black" aria-label="Black"></a></div><p class="product-price">GH₵350.00</p></div>
+      </article>
+      <article class="product-card" data-category="shirts" data-colour="Black" data-name="Signature Shirt Black" data-price="350">
+        <a class="product-image" href="product.html?variant=black"><img src="images/shirt-black-front.jpeg" alt="BORNTOFLEX Signature Shirt in black"><img class="product-hover-image" src="images/shirt-black-back.jpeg" alt="Back of the black Signature Shirt"></a>
+        <div class="product-info"><p class="product-brand">BORNTOFLEX</p><a class="product-name" href="product.html?variant=black">Signature Shirt</a><p class="product-colour">Black</p><div class="product-swatches"><a class="swatch" href="product.html?variant=white" aria-label="White"></a><a class="swatch swatch-black selected" href="product.html?variant=black" aria-label="Black"></a></div><p class="product-price">GH₵350.00</p></div>
+      </article>
+      <article class="product-card coming-product" data-category="sweatshirts" data-colour="Cream" data-name="Statement Sweatshirt Cream">
+        <a class="product-image" href="product.html?product=sweatshirt-cream"><img src="images/sweatshirt-statement-cream.webp" alt="BORNTOFLEX Statement Sweatshirt in cream"></a>
+        <div class="product-info"><p class="product-brand">BORNTOFLEX</p><a class="product-name" href="product.html?product=sweatshirt-cream">Statement Sweatshirt</a><p class="product-colour">Cream</p><p class="coming-label">Coming soon</p></div>
+      </article>
+      <article class="product-card coming-product" data-category="sweatshirts" data-colour="Black" data-name="Statement Sweatshirt Black">
+        <a class="product-image" href="product.html?product=sweatshirt-black"><img src="images/sweatshirt-statement-black.webp" alt="BORNTOFLEX Statement Sweatshirt in black"></a>
+        <div class="product-info"><p class="product-brand">BORNTOFLEX</p><a class="product-name" href="product.html?product=sweatshirt-black">Statement Sweatshirt</a><p class="product-colour">Black</p><p class="coming-label">Coming soon</p></div>
+      </article>
+    </section>
+    <section class="future-categories">
+      <p class="section-kicker">THE WARDROBE IS GROWING</p><h2>More collections<br>will find their place here.</h2>
+      <p>New clothing, accessories and other pieces will be added as they arrive.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand"><a class="wordmark footer-wordmark" href="index.html">BORNTOFLEX</a><p>Born with a vision.<br>Built with confidence.</p><div class="social-links"><a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a><a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></div></div>
+      <div class="footer-column"><h3>Customer Care</h3><a href="mailto:hello@borntoflex.com">Contact</a><a href="checkout.html">Delivery information</a><a href="checkout.html">Returns</a></div>
+      <div class="footer-column"><h3>Explore</h3><a href="shop.html">Shop all</a><a href="shop.html?category=shirts">Shirts</a><a href="shop.html?category=sweatshirts">Sweatshirts</a></div>
+      <div class="footer-column"><h3>About</h3><a href="index.html#the-story">Our story</a><a href="mailto:hello@borntoflex.com">Get in touch</a></div>
+    </div>
+    <div class="footer-bottom"><span>© BORNTOFLEX 2026</span><a class="jvo-link" href="#" data-jvo-open>Website by JVO_WEB</a><span>Terms&nbsp;&nbsp; Privacy</span></div>
+  </footer>
+
+  <div class="site-overlay" id="siteOverlay"></div>
+  <aside class="site-drawer cart-drawer" id="cartDrawer" aria-hidden="true"><div class="drawer-header"><div><p class="section-kicker">BORNTOFLEX</p><h2>Your shopping bag</h2></div><button class="drawer-close icon-button" data-close-drawer aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="cart-items" id="cartItems"></div><div class="cart-footer"><div class="cart-subtotal"><span>Subtotal</span><strong id="cartSubtotal">GH₵0.00</strong></div><p>Delivery and processing fee are calculated at checkout.</p><a class="drawer-checkout" href="checkout.html">Continue to checkout</a><a class="continue-shopping" href="shop.html">Continue shopping</a></div></aside>
+  <aside class="site-drawer search-drawer" id="searchDrawer" aria-hidden="true"><div class="drawer-header"><div><p class="section-kicker">FIND YOUR PIECE</p><h2>Search BORNTOFLEX</h2></div><button class="drawer-close icon-button" data-close-drawer aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><form class="drawer-search" action="shop.html"><input name="q" type="search" placeholder="Search the collection"><button aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button></form></aside>
+  <nav class="mobile-drawer" id="mobileDrawer"><div class="mobile-drawer-top"><a class="wordmark" href="index.html">BORNTOFLEX</a><button class="drawer-close icon-button" data-close-drawer><i class="fa-solid fa-xmark"></i></button></div><a href="shop.html">All pieces</a><a href="shop.html?category=shirts">Shirts</a><a href="shop.html?category=sweatshirts">Sweatshirts</a><a href="index.html#the-story">Our Story</a></nav>
+  <div class="jvo-modal" id="jvoModal" aria-hidden="true"><div class="jvo-card"><button class="jvo-close icon-button"><i class="fa-solid fa-xmark"></i></button><p class="section-kicker">WEBSITE CREDIT</p><h2>JVO_WEB</h2><a href="https://www.snapchat.com/add/jvo_james" target="_blank" rel="noopener"><i class="fa-brands fa-snapchat"></i><span>Snapchat</span><strong>jvo_james</strong></a><a href="https://wa.me/233594121246" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span><strong>0594121246</strong></a></div></div>
+
+  <div class="filter-backdrop" id="filterBackdrop"></div>
+  <aside class="filter-drawer" id="filterDrawer" aria-hidden="true"><div class="filter-heading"><h2>Filter & sort</h2><button id="filterClose" class="icon-button" aria-label="Close filters"><i class="fa-solid fa-xmark"></i></button></div><section class="filter-group"><h3>Sort by</h3><label><input type="radio" name="sort" value="recommended" checked> Recommended</label><label><input type="radio" name="sort" value="price"> Price: Low to high</label></section><section class="filter-group"><h3>Colour</h3><label><input type="checkbox" class="colour-filter" value="White"> White</label><label><input type="checkbox" class="colour-filter" value="Black"> Black</label><label><input type="checkbox" class="colour-filter" value="Cream"> Cream</label></section><section class="filter-group"><h3>Availability</h3><label><input type="checkbox" id="availableOnly"> Available now</label></section><div class="filter-actions"><button id="clearFilters">Clear all</button><button id="applyFilters">View results</button></div></aside>
+  <script src="script.js"></script><script src="shop.js"></script>
+</body>
+</html>

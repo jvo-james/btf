@@ -1,12 +1,112 @@
 (() => {
- const params=new URLSearchParams(location.search);let colour=params.get('variant')==='black'?'black':'white',qty=1,selectedSize='';
- const imageA=document.getElementById('mainProductImage'),imageB=document.getElementById('secondProductImage');
- const setColour=c=>{colour=c;document.getElementById('selectedColour').textContent=c[0].toUpperCase()+c.slice(1);imageA.src=`images/shirt-${c}-front.jpeg`;imageB.src=`images/shirt-${c}-back.jpeg`;document.querySelectorAll('.colour-choice').forEach(b=>b.classList.toggle('active',b.dataset.colour===c));history.replaceState({},'',`product.html?variant=${c}`)};
- setColour(colour);
- document.querySelectorAll('.colour-choice').forEach(b=>b.addEventListener('click',()=>setColour(b.dataset.colour)));
- document.querySelectorAll('.size-options button').forEach(b=>b.addEventListener('click',()=>{selectedSize=b.textContent;document.querySelectorAll('.size-options button').forEach(x=>x.classList.toggle('selected',x===b));document.getElementById('sizeError').classList.remove('show')}));
- const qtyValue=document.getElementById('qtyValue');document.getElementById('qtyMinus').addEventListener('click',()=>{qty=Math.max(1,qty-1);qtyValue.textContent=qty});document.getElementById('qtyPlus').addEventListener('click',()=>{qty=Math.min(10,qty+1);qtyValue.textContent=qty});
- document.getElementById('addToBag').addEventListener('click',()=>{if(!selectedSize){document.getElementById('sizeError').classList.add('show');return}const bag=JSON.parse(localStorage.getItem('btf-bag')||'[]');const key=`signature-${colour}-${selectedSize}`;const found=bag.find(x=>x.key===key);if(found)found.qty+=qty;else bag.push({key,name:'BORNTOFLEX Signature Shirt',colour,size:selectedSize,price:350,qty});localStorage.setItem('btf-bag',JSON.stringify(bag));document.querySelectorAll('.bag-count').forEach(x=>x.textContent=bag.reduce((n,p)=>n+p.qty,0));const btn=document.getElementById('addToBag');btn.textContent='ADDED TO BAG';setTimeout(()=>btn.textContent='ADD TO BAG',1500)});
- const modal=document.getElementById('sizeModal');document.getElementById('sizeGuide').addEventListener('click',()=>modal.classList.add('open'));document.getElementById('sizeModalClose').addEventListener('click',()=>modal.classList.remove('open'));modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
- document.querySelectorAll('.gallery-image').forEach(btn=>btn.addEventListener('click',()=>{const img=btn.querySelector('img');const light=document.createElement('div');light.className='image-lightbox';light.innerHTML=`<button aria-label="Close">×</button><img src="${img.src}" alt="${img.alt}">`;document.body.appendChild(light);light.querySelector('button').onclick=()=>light.remove();light.onclick=e=>{if(e.target===light)light.remove()}}));
+  const params = new URLSearchParams(location.search);
+  const productParam = params.get("product");
+  const isSweatshirt = productParam === "sweatshirt-cream" || productParam === "sweatshirt-black";
+  let colour = isSweatshirt ? (productParam.endsWith("black") ? "black" : "cream") : (params.get("variant") === "black" ? "black" : "white");
+  let quantity = 1;
+  let selectedSize = "";
+  let activeImage = 0;
+  const shirtPrice = 350;
+  const imageFor = (c, back=false) => isSweatshirt
+    ? `images/sweatshirt-statement-${c}.webp`
+    : `images/shirt-${c}-${back ? "back" : "front"}.jpeg`;
+  const galleryImages = () => isSweatshirt
+    ? [imageFor(colour)]
+    : [imageFor(colour), imageFor(colour,true)];
+  const title = isSweatshirt ? "Statement Sweatshirt" : "Signature Shirt";
+  const $ = s => document.querySelector(s);
+  const mainImage = $("#mainProductImage");
+  const thumbs = $("#galleryThumbnails");
+  const money = window.BTF?.money || (n => `GH₵${Number(n).toFixed(2)}`);
+
+  $("#productTitle").textContent = title;
+  $("#breadcrumbName").textContent = title;
+  $("#productShortline").textContent = isSweatshirt ? "A design about the strength it takes to keep going." : "An everyday essential with a point of view.";
+  if (isSweatshirt) {
+    document.title = `${title} | BORNTOFLEX`;
+    $("#productBrand").textContent = "BORNTOFLEX";
+    $("#productPriceLine").hidden = true;
+    $("#productTotalLine").hidden = true;
+    $("#sizeSelector").hidden = true;
+    $("#quantityRow").hidden = true;
+    $("#addToBag").hidden = true;
+    $("#colourSelector").hidden = true;
+    $("#productDescription").hidden = true;
+    $("#productDetails").hidden = true;
+    $("#comingSoonPanel").hidden = false;
+    $("#sweatshirtStory").hidden = false;
+    $("#you-may-like")?.remove();
+  }
+
+  function drawGallery() {
+    const imgs = galleryImages();
+    activeImage = Math.min(activeImage, imgs.length - 1);
+    mainImage.src = imgs[activeImage];
+    mainImage.alt = `${title} in ${colour}`;
+    thumbs.innerHTML = imgs.map((src,index) => `<button class="gallery-thumb ${index===activeImage?"active":""}" data-image-index="${index}" aria-label="Show product image ${index+1}"><img src="${src}" alt=""></button>`).join("");
+  }
+  if (isSweatshirt) {
+    document.querySelectorAll(".gallery-arrow").forEach(button => button.hidden = true);
+  }
+  thumbs.addEventListener("click", event => {
+    const button = event.target.closest("[data-image-index]");
+    if (!button) return;
+    activeImage = Number(button.dataset.imageIndex);
+    drawGallery();
+  });
+  $("#galleryPrev").addEventListener("click", () => { activeImage = (activeImage + galleryImages().length - 1) % galleryImages().length; drawGallery(); });
+  $("#galleryNext").addEventListener("click", () => { activeImage = (activeImage + 1) % galleryImages().length; drawGallery(); });
+
+  function setColour(next) {
+    colour = next;
+    activeImage = 0;
+    $("#selectedColour").textContent = next[0].toUpperCase() + next.slice(1);
+    document.querySelectorAll(".colour-option").forEach(button => button.classList.toggle("active", button.dataset.colour === next));
+    drawGallery();
+    history.replaceState({}, "", isSweatshirt ? `product.html?product=sweatshirt-${next}` : `product.html?variant=${next}`);
+  }
+  if (isSweatshirt) {
+    const colourButtons = [...document.querySelectorAll(".colour-option")];
+    if (colourButtons[0]) {
+      colourButtons[0].dataset.colour = "cream";
+      colourButtons[0].setAttribute("aria-label", "Cream");
+      colourButtons[0].querySelector("span").className = "swatch-cream";
+    }
+    if (colourButtons[1]) {
+      colourButtons[1].dataset.colour = "black";
+      colourButtons[1].setAttribute("aria-label", "Black");
+    }
+  }
+  setColour(colour);
+  document.querySelectorAll(".colour-option").forEach(button => button.addEventListener("click", () => setColour(button.dataset.colour)));
+  document.querySelectorAll(".size-options button").forEach(button => button.addEventListener("click", () => {
+    selectedSize = button.textContent;
+    document.querySelectorAll(".size-options button").forEach(x => x.classList.toggle("selected", x === button));
+    $("#sizeError").classList.remove("show");
+  }));
+
+  const quantityValue = $("#quantityValue");
+  function updateQuantity(next) {
+    quantity = Math.max(1, Math.min(20, next));
+    quantityValue.textContent = quantity;
+    $("#quantityTotal").textContent = money(shirtPrice * quantity);
+    $("#productTotalLine").innerHTML = `Total for ${quantity}: <strong>${money(shirtPrice * quantity)}</strong>`;
+  }
+  $("#quantityMinus").addEventListener("click", () => updateQuantity(quantity - 1));
+  $("#quantityPlus").addEventListener("click", () => updateQuantity(quantity + 1));
+  updateQuantity(1);
+
+  $("#addToBag").addEventListener("click", () => {
+    if (!selectedSize) { $("#sizeError").classList.add("show"); return; }
+    const key = `signature-${colour}-${selectedSize}`;
+    window.BTF.addToBag({
+      key, name: "BORNTOFLEX Signature Shirt", colour: colour[0].toUpperCase()+colour.slice(1),
+      size: selectedSize, price: shirtPrice, qty: quantity, image: imageFor(colour)
+    });
+  });
+
+  const sizeModal = $("#sizeModal");
+  $("#sizeGuide")?.addEventListener("click", () => sizeModal.classList.add("open"));
+  $(".size-modal-close")?.addEventListener("click", () => sizeModal.classList.remove("open"));
+  sizeModal?.addEventListener("click", event => { if(event.target === sizeModal) sizeModal.classList.remove("open"); });
 })();
