@@ -101,8 +101,8 @@
   function updateQuantity(next) {
     quantity = Math.max(1, Math.min(20, next));
     quantityValue.textContent = quantity;
+    $("#quantityTotalLabel").textContent = `Total for ${quantity}:`;
     $("#quantityTotal").textContent = money(shirtPrice * quantity);
-    $("#productTotalLine").innerHTML = `Total for ${quantity}: <strong>${money(shirtPrice * quantity)}</strong>`;
   }
   $("#quantityMinus").addEventListener("click", () => updateQuantity(quantity - 1));
   $("#quantityPlus").addEventListener("click", () => updateQuantity(quantity + 1));

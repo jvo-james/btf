@@ -8,10 +8,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link rel="stylesheet" href="checkout.css">
 </head>
 <body>
-  <header class="checkout-header"><a class="wordmark" href="index.html">BORNTOFLEX</a><span>CHECKOUT</span><a href="shop.html"><i class="fa-solid fa-arrow-left"></i> Back to shopping</a></header>
+  <header class="checkout-header"><a class="wordmark" href="index.html">BORN<span class="brand-to">TO</span>FLEX</a><span>CHECKOUT</span><a href="shop.html"><i class="fa-solid fa-arrow-left"></i> Back to shopping</a></header>
   <main class="checkout-layout">
     <section class="checkout-form-wrap">
-      <div class="checkout-heading"><p class="section-kicker">BORNTOFLEX</p><h1>Checkout</h1><p>Enter your details for delivery.</p></div>
+      <div class="checkout-heading"><p class="section-kicker">BORN<span class="brand-to">TO</span>FLEX</p><h1>Checkout</h1><p>Enter your details for delivery.</p></div>
       <form id="checkoutForm">
         <section class="checkout-section"><h2>Contact details</h2><label>Email address<input id="email" type="email" placeholder="you@example.com" required></label><label>Phone number<input id="phone" type="tel" placeholder="+233" required></label></section>
         <section class="checkout-section"><h2>Delivery address</h2><div class="field-grid"><label>First name<input id="firstName" required></label><label>Last name<input id="lastName" required></label></div><label>Street address<input id="address" required></label><div class="field-grid"><label>City<input id="city" required></label><label>Region<select id="region" required>
@@ -41,8 +41,8 @@
     </section>
     <aside class="order-summary"><p class="section-kicker">YOUR BAG</p><h2>Order summary</h2><div id="summaryItems"></div><div class="summary-lines"><div><span>Subtotal</span><strong id="subtotal">GH₵0.00</strong></div><div><span>Delivery</span><strong id="delivery">Estimated after checkout</strong></div><div><span>Processing fee</span><strong id="processing">GH₵0.00</strong></div></div><div class="summary-total"><span>Total</span><strong id="total">GH₵0.00</strong></div><p class="summary-foot">Delivery will be added once your location has been confirmed. Prices are shown in Ghana cedis.</p></aside>
   </main>
-  <footer class="checkout-footer"><span>© BORNTOFLEX 2026</span><a href="mailto:hello@borntoflex.com">Need help? Contact us</a><a href="#" data-jvo-open>Website by JVO_WEB</a></footer>
-  <div class="checkout-modal" id="checkoutModal"><div class="checkout-modal-card"><button id="modalClose" class="icon-button"><i class="fa-solid fa-xmark"></i></button><p class="section-kicker">BORNTOFLEX</p><h2>Order details saved.</h2><p>Paystack has not yet been connected to a live merchant account. Add the merchant's public key and a secure payment endpoint to accept payments.</p><button id="modalOkay">Return to shop</button></div></div>
+  <footer class="checkout-footer"><span>© BORN<span class="brand-to">TO</span>FLEX 2026</span><a href="mailto:hello@borntoflex.com">Need help? Contact us</a><a href="#" data-jvo-open>Website by JVO_WEB</a></footer>
+  <div class="checkout-modal" id="checkoutModal"><div class="checkout-modal-card"><button id="modalClose" class="icon-button"><i class="fa-solid fa-xmark"></i></button><p class="section-kicker">BORN<span class="brand-to">TO</span>FLEX</p><h2>Order details saved.</h2><p>Paystack has not yet been connected to a live merchant account. Add the merchant's public key and a secure payment endpoint to accept payments.</p><button id="modalOkay">Return to shop</button></div></div>
   <div class="jvo-modal" id="jvoModal" aria-hidden="true"><div class="jvo-card"><button class="jvo-close icon-button"><i class="fa-solid fa-xmark"></i></button><p class="section-kicker">WEBSITE CREDIT</p><h2>JVO_WEB</h2><a href="https://www.snapchat.com/add/jvo_james" target="_blank" rel="noopener"><i class="fa-brands fa-snapchat"></i><span>Snapchat</span><strong>jvo_james</strong></a><a href="https://wa.me/233594121246" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span><strong>0594121246</strong></a></div></div>
   <script src="checkout.js"></script>
 </body></html>

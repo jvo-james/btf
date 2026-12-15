@@ -1,8 +1,8 @@
-:root { --navy:#041e3a; --ink:#111; --muted:#74716b; --line:#e5e5e5; --cream:#f7f7f5; --serif:"Bodoni Moda","Times New Roman",serif; --sans:"Lato",Arial,sans-serif; }
+:root { --brand-red:#C8102E; --navy:var(--brand-red); --ink:#111; --muted:#74716b; --line:#e5e5e5; --cream:#f7f7f5; --serif:"Bodoni Moda","Times New Roman",serif; --sans:"Lato",Arial,sans-serif; }
 * { box-sizing:border-box; }
 body { margin:0; color:var(--ink); background:#fff; font:13px var(--sans); }
 a { color:inherit; text-decoration:none; }
-.wordmark { font:600 23px var(--serif); letter-spacing:.16em; color:var(--navy); }
+.wordmark { font:600 23px var(--serif); letter-spacing:.16em; color:var(--ink); }
 .checkout-header { height:78px; border-bottom:1px solid var(--line); padding:0 4.3%; display:flex; align-items:center; justify-content:space-between; }
 .checkout-header>span { color:#777; font-size:9px; letter-spacing:.17em; }
 .checkout-header>a:last-child { color:#555; font-size:11px; }
@@ -58,3 +58,5 @@ a { color:inherit; text-decoration:none; }
   .checkout-heading h1 { font-size:41px; }
   .checkout-footer { padding:18px 20px; flex-wrap:wrap; }
 }
+
+.brand-to { color: var(--brand-red) !important; }

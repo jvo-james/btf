@@ -1,5 +1,6 @@
 :root {
-  --navy: #041e3a;
+  --brand-red: #C8102E;
+  --navy: var(--brand-red);
   --ink: #111111;
   --muted: #6d6b67;
   --line: #e5e5e5;
@@ -21,7 +22,7 @@ img { max-width: 100%; }
   padding: 0 4.3%; color: #fff; border-bottom: 1px solid transparent;
   transition: background .26s ease, color .26s ease, transform .32s ease, border-color .26s ease;
 }
-.site-header.header-solid { background: rgba(255,255,255,.98); color: var(--navy); border-color: var(--line); }
+.site-header.header-solid { background: rgba(255,255,255,.98); color: var(--ink); border-color: var(--line); }
 .site-header.header-hidden { transform: translateY(-105%); }
 .wordmark { font-family: var(--serif); font-size: 24px; font-weight: 600; letter-spacing: .16em; white-space: nowrap; }
 .main-nav { height: 100%; display: flex; align-items: center; gap: 27px; }
@@ -60,7 +61,7 @@ img { max-width: 100%; }
 }
 .collection-feature:before {
   content: ""; position: absolute; inset: 0 0 0 auto; width: 61%;
-  background-image: linear-gradient(90deg, var(--navy) 0%, rgba(4,30,58,.76) 10%, rgba(4,30,58,.05) 52%), url("images/campaign-the-collection.jpeg");
+  background-image: linear-gradient(90deg, var(--navy) 0%, rgba(200,16,46,.76) 10%, rgba(200,16,46,.05) 52%), url("images/campaign-black-hallway.jpeg");
   background-repeat: no-repeat; background-position: center, right center;
   background-size: 100% 100%, contain;
 }
@@ -99,7 +100,7 @@ img { max-width: 100%; }
 .newsletter-form small { display: block; color: #85817b; font-size: 10px; margin-top: 13px; }
 .site-footer { background: #fff; border-top: 1px solid var(--line); }
 .footer-main { display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr; gap: 35px; padding: 60px 4.3% 55px; }
-.footer-wordmark { color: var(--navy); }
+.footer-wordmark { color: var(--ink); }
 .footer-brand p { color: #555; font: 400 18px/1.5 var(--serif); margin: 18px 0 20px; }
 .social-links { display: flex; gap: 18px; }
 .social-links a { color: var(--navy); font-size: 17px; }
@@ -172,7 +173,7 @@ body.drawer-open { overflow: hidden; }
   .intro-copy { max-width: 650px; padding: 10px 0 0; }
   .collection-feature { min-height: 680px; align-items: flex-end; padding: 0 7% 58px; }
   .collection-feature:before {
-    width: 100%; background-image: linear-gradient(0deg, var(--navy) 0%, rgba(4,30,58,.88) 24%, rgba(4,30,58,.04) 73%), url("images/campaign-the-collection.jpeg");
+    width: 100%; background-image: linear-gradient(0deg, var(--navy) 0%, rgba(200,16,46,.88) 24%, rgba(200,16,46,.04) 73%), url("images/campaign-black-hallway.jpeg");
     background-position: center, center top; background-size: 100% 100%, auto 62%;
   }
   .feature-copy { width: 100%; max-width: 560px; }
@@ -188,7 +189,7 @@ body.drawer-open { overflow: hidden; }
   .footer-main { grid-template-columns: 1fr 1fr; padding: 45px 22px; gap: 35px 20px; }
   .footer-brand { grid-column: span 2; }
   .footer-bottom { padding: 18px 20px; flex-wrap: wrap; }
-  .mobile-drawer { position: fixed; z-index: 110; top: 0; bottom: 0; left: 0; width: min(390px, 88vw); background: #fff; color: var(--navy); padding: 27px 25px 40px; display: flex; flex-direction: column; gap: 0; transform: translateX(-105%); transition: transform .34s ease; box-shadow: 10px 0 30px rgba(0,0,0,.1); }
+  .mobile-drawer { position: fixed; z-index: 110; top: 0; bottom: 0; left: 0; width: min(390px, 88vw); background: #fff; color: var(--ink); padding: 27px 25px 40px; display: flex; flex-direction: column; gap: 0; transform: translateX(-105%); transition: transform .34s ease; box-shadow: 10px 0 30px rgba(0,0,0,.1); }
   .mobile-drawer.open { transform: translateX(0); }
   .mobile-drawer-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 45px; }
   .mobile-drawer-top .wordmark { justify-self: auto; }
@@ -210,3 +211,5 @@ body.drawer-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *:before, *:after { transition: none !important; animation: none !important; } }
 
 .footer-bottom .jvo-link { color: var(--navy); font-size: 10px; font-weight: 900; letter-spacing: .1em; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+
+.brand-to { color: var(--brand-red) !important; }
