@@ -10,9 +10,21 @@
   const imageFor = (c, back=false) => isSweatshirt
     ? `images/sweatshirt-statement-${c}.webp`
     : `images/shirt-${c}-${back ? "back" : "front"}.jpeg`;
-  const galleryImages = () => isSweatshirt
-    ? [imageFor(colour)]
-    : [imageFor(colour), imageFor(colour,true)];
+  const galleryImages = () => {
+    if (isSweatshirt) return [imageFor(colour)];
+    if (colour === "white") return [
+      imageFor(colour),
+      imageFor(colour, true),
+      "images/campaign-white-story.jpeg",
+      "images/campaign-white-portrait.jpeg"
+    ];
+    return [
+      imageFor(colour),
+      imageFor(colour, true),
+      "images/campaign-black-hallway.jpeg",
+      "images/campaign-black-editorial.jpeg"
+    ];
+  };
   const title = isSweatshirt ? "Statement Sweatshirt" : "Signature Shirt";
   const $ = s => document.querySelector(s);
   const mainImage = $("#mainProductImage");
@@ -43,7 +55,7 @@
     activeImage = Math.min(activeImage, imgs.length - 1);
     mainImage.src = imgs[activeImage];
     mainImage.alt = `${title} in ${colour}`;
-    thumbs.innerHTML = imgs.map((src,index) => `<button class="gallery-thumb ${index===activeImage?"active":""}" data-image-index="${index}" aria-label="Show product image ${index+1}"><img src="${src}" alt=""></button>`).join("");
+    thumbs.innerHTML = imgs.map((src,index) => `<button class="gallery-thumb ${index===activeImage?"active":""}" data-image-index="${index}" aria-label="Show product image ${index+1}"><img src="${src}" alt="${title} image ${index+1}"></button>`).join("");
   }
   if (isSweatshirt) {
     document.querySelectorAll(".gallery-arrow").forEach(button => button.hidden = true);
