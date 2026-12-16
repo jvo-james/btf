@@ -123,9 +123,15 @@ export async function requireAdmin(event) {
     .filter(Boolean);
   const email = String(decoded.email || "").toLowerCase();
 
-  if (!decoded.email_verified || !allowed.includes(email)) {
+  if (!decoded.email_verified) {
     throw Object.assign(
-      new Error("This account is not authorised for BORNTOFLEX administration."),
+      new Error("Your administrator email address is not verified. Sign in on the admin page, request a verification email, and verify it before continuing."),
+      { statusCode: 403 }
+    );
+  }
+  if (!allowed.includes(email)) {
+    throw Object.assign(
+      new Error("Your email is verified, but it is not listed in the ADMIN_EMAILS Netlify environment variable. Add this exact email address, separated by commas if there are multiple administrators, then redeploy."),
       { statusCode: 403 }
     );
   }
