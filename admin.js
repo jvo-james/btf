@@ -359,13 +359,24 @@
   });
 
   async function bootstrap() {
+    const loginButton = $("#loginButton");
+    loginButton.disabled = true;
+    loginButton.textContent = "CONNECTING TO FIREBASE…";
+    setLoginError("");
     try {
-      const configResponse = await fetch("/.netlify/functions/public-config", { headers:{Accept:"application/json"} });
+      const configResponse = await fetch("/.netlify/functions/public-config", { headers:{Accept:"application/json"}, cache:"no-store" });
+      if (!configResponse.ok) throw new Error(`Firebase configuration could not be loaded (HTTP ${configResponse.status}). Check the Netlify public-config function and redeploy.`);
       const config = await configResponse.json();
-      if (!config.firebaseReady) throw new Error("Firebase is not configured yet. Add the Firebase web app values and Firebase Admin service account in Netlify, then redeploy.");
-      if (!window.firebase) throw new Error("Firebase Authentication could not load. Check your connection and reload this page.");
+      if (!config.firebaseReady) throw new Error("Firebase web configuration is incomplete. Check FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN, FIREBASE_PROJECT_ID and FIREBASE_APP_ID in Netlify, then redeploy.");
+      if (!window.firebase) throw new Error("The Firebase browser SDK did not load. Check your internet connection, browser extensions or network restrictions, then reload.");
+      if (typeof firebase.auth !== "function" || typeof firebase.initializeApp !== "function") {
+        throw new Error("The Firebase Authentication SDK did not load correctly. Refresh the page and check that firebase-auth-compat.js is accessible.");
+      }
       const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(config.firebase);
       state.auth = firebase.auth(app);
+      if (!state.auth) throw new Error("Firebase Authentication could not be initialized. Check the web app configuration in Firebase Console.");
+      loginButton.disabled = false;
+      loginButton.textContent = "SIGN IN TO ADMIN";
       state.auth.onAuthStateChanged(async user => {
         if (!user) { $("#adminLogin").hidden = false; $("#adminApp").hidden = true; return; }
         try {
@@ -386,14 +397,19 @@
           renderAll();
         } catch (error) { setLoginError(error.message); await state.auth.signOut().catch(() => {}); }
       });
-    } catch (error) { setLoginError(error.message); }
+    } catch (error) {
+      console.error("BORNTOFLEX Firebase initialization failed:", error);
+      loginButton.disabled = true;
+      loginButton.textContent = "FIREBASE UNAVAILABLE";
+      setLoginError(error.message || "Firebase could not be initialized. Check the Netlify deployment logs.");
+    }
   }
 
   $("#adminLoginForm").addEventListener("submit", async event => {
     event.preventDefault(); setLoginError("");
     const button = $("#loginButton"); button.disabled = true; button.textContent = "SIGNING IN…";
     try {
-      if (!state.auth) throw new Error("Firebase Authentication is not ready. Check your Netlify configuration.");
+      if (!state.auth) throw new Error("Firebase is still connecting. Wait until the button says SIGN IN TO ADMIN, then try again.");
       await state.auth.signInWithEmailAndPassword($("#adminEmail").value.trim(), $("#adminPassword").value);
     } catch (error) {
       console.error("BORNTOFLEX admin sign-in failed:", error);
@@ -403,7 +419,7 @@
           ? "Firebase rejected the web API key. Check FIREBASE_API_KEY in Netlify against Project settings → General → Your apps, then redeploy."
           : error.message || "Could not sign in.";
       setLoginError(message);
-    } finally { button.disabled = false; button.textContent = "SIGN IN TO ADMIN"; }
+    } finally { button.disabled = !state.auth; button.textContent = state.auth ? "SIGN IN TO ADMIN" : "FIREBASE UNAVAILABLE"; }
   });
   $("#signOutButton").addEventListener("click", async () => { await state.auth?.signOut(); closeOrder(); });
   bootstrap();
