@@ -358,6 +358,49 @@
     } catch (error) { toast(error.message); }
   });
 
+  function showEmailVerification(email) {
+    $("#adminLogin").hidden = false;
+    $("#adminApp").hidden = true;
+    $("#emailVerificationPanel").hidden = false;
+    $("#emailVerificationText").textContent = `Firebase signed you in as ${email || "your account"}, but the email address is not verified yet. Send a verification email, open the link in your inbox, then return here and select “I HAVE VERIFIED — CHECK AGAIN”.`;
+    setLoginError("");
+  }
+
+  async function handleSignedInUser(user) {
+    await user.reload();
+    const currentUser = state.auth.currentUser || user;
+    if (!currentUser.emailVerified) {
+      showEmailVerification(currentUser.email);
+      return;
+    }
+
+    $("#emailVerificationPanel").hidden = true;
+    const token = await currentUser.getIdToken(true);
+    const response = await fetch("/.netlify/functions/admin-api", {
+      method:"POST",
+      headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
+      body:JSON.stringify({action:"overview"})
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = result.error || "This account is not authorised for administration.";
+      throw new Error(response.status >= 500
+        ? `Firebase sign-in succeeded, but the secure admin connection failed: ${detail}`
+        : detail);
+    }
+    state.user = currentUser;
+    showApplication(currentUser);
+    state.orders = result.orders || [];
+    state.transactions = result.transactions || [];
+    state.products = (result.products || []).filter(p => !p.archived);
+    state.messages = result.messages || [];
+    state.subscribers = result.subscribers || [];
+    state.analytics = result.analytics || {};
+    $("#navOrderCount").textContent = state.orders.filter(order => order.paymentStatus === "paid").length;
+    $("#navMessageCount").textContent = state.messages.filter(message => !message.read).length;
+    renderAll();
+  }
+
   async function bootstrap() {
     const loginButton = $("#loginButton");
     loginButton.disabled = true;
@@ -378,24 +421,18 @@
       loginButton.disabled = false;
       loginButton.textContent = "SIGN IN TO ADMIN";
       state.auth.onAuthStateChanged(async user => {
-        if (!user) { $("#adminLogin").hidden = false; $("#adminApp").hidden = true; return; }
+        if (!user) {
+          $("#adminLogin").hidden = false;
+          $("#adminApp").hidden = true;
+          $("#emailVerificationPanel").hidden = true;
+          return;
+        }
         try {
-          const token = await user.getIdToken();
-          const response = await fetch("/.netlify/functions/admin-api", { method:"POST", headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`}, body:JSON.stringify({action:"overview"}) });
-          const result = await response.json().catch(() => ({}));
-          if (!response.ok) {
-            const detail = result.error || "This account is not authorised for administration.";
-            throw new Error(response.status >= 500
-              ? `Firebase sign-in succeeded, but the secure admin connection failed: ${detail}`
-              : detail);
-          }
-          state.user = user;
-          showApplication(user);
-          state.orders = result.orders || []; state.transactions = result.transactions || []; state.products = (result.products || []).filter(p => !p.archived); state.messages = result.messages || []; state.subscribers = result.subscribers || []; state.analytics = result.analytics || {};
-          $("#navOrderCount").textContent = state.orders.filter(order => order.paymentStatus === "paid").length;
-          $("#navMessageCount").textContent = state.messages.filter(message => !message.read).length;
-          renderAll();
-        } catch (error) { setLoginError(error.message); await state.auth.signOut().catch(() => {}); }
+          await handleSignedInUser(user);
+        } catch (error) {
+          setLoginError(error.message);
+          await state.auth.signOut().catch(() => {});
+        }
       });
     } catch (error) {
       console.error("BORNTOFLEX Firebase initialization failed:", error);
@@ -421,6 +458,40 @@
       setLoginError(message);
     } finally { button.disabled = !state.auth; button.textContent = state.auth ? "SIGN IN TO ADMIN" : "FIREBASE UNAVAILABLE"; }
   });
+  $("#resendVerificationButton").addEventListener("click", async () => {
+    const button = $("#resendVerificationButton");
+    const user = state.auth?.currentUser;
+    if (!user) { setLoginError("Please sign in with your administrator email and password first."); return; }
+    button.disabled = true;
+    try {
+      await user.sendEmailVerification();
+      $("#emailVerificationText").textContent = `A verification email has been sent to ${user.email}. Open the email and follow its verification link. Check your spam folder too. Then return here and select “I HAVE VERIFIED — CHECK AGAIN”.`;
+    } catch (error) {
+      setLoginError(error.code === "auth/too-many-requests"
+        ? "Firebase has temporarily limited verification emails. Wait a little before trying again."
+        : error.message || "Could not send the verification email.");
+    } finally { button.disabled = false; }
+  });
+
+  $("#checkVerificationButton").addEventListener("click", async () => {
+    const button = $("#checkVerificationButton");
+    const user = state.auth?.currentUser;
+    if (!user) { setLoginError("Your sign-in session has expired. Sign in again."); return; }
+    button.disabled = true;
+    try {
+      await user.reload();
+      const refreshedUser = state.auth.currentUser || user;
+      if (!refreshedUser.emailVerified) {
+        $("#emailVerificationText").textContent = `Firebase still reports ${refreshedUser.email} as unverified. Open the verification link in your inbox, then try again.`;
+        return;
+      }
+      await handleSignedInUser(refreshedUser);
+    } catch (error) {
+      setLoginError(error.message || "Could not verify the account. Please try again.");
+      await state.auth.signOut().catch(() => {});
+    } finally { button.disabled = false; }
+  });
+
   $("#signOutButton").addEventListener("click", async () => { await state.auth?.signOut(); closeOrder(); });
   bootstrap();
 })();
