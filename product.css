@@ -91,3 +91,19 @@
 }
 
 .swatch-cream { background:#d8c7a8; }
+
+/* Currency references are shown as two labelled price cards, not an ambiguous slash pair. */
+.product-price-line { display: block; }
+.product-detail-price { margin-top: 13px; max-width: 430px; }
+.product-detail-price .price-cell { min-width: 132px; padding: 12px 14px; }
+.product-detail-price .price-cell strong { font-size: 19px; }
+.product-total-line { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.quantity-price { margin-top: 0; width: min(100%, 350px); }
+.quantity-price .price-cell { padding: 8px 10px; }
+.quantity-price .price-cell strong { font-size: 14px; }
+
+/* Paired prices: unambiguous labels and consistent two-market hierarchy. */
+.dual-currency { display: inline-flex; flex-wrap: wrap; gap: 7px; align-items: stretch; }
+.dual-currency > span { display: inline-flex; flex-direction: column; gap: 3px; padding: 6px 8px; border: 1px solid #e6e1db; background: #faf9f7; line-height: 1.15; white-space: nowrap; }
+.dual-currency small { color: #766f67; font-size: 8px; font-weight: 900; letter-spacing: .07em; }
+.dual-currency > span:not(small) { font-weight: 900; }
