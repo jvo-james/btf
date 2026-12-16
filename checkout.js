@@ -1,243 +1,242 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const bag = (() => {
-    try { return JSON.parse(localStorage.getItem('btf-bag') || '[]'); }
-    catch (_) { return []; }
-  })();
+  const t = key => window.BTFI18n?.t(key) || key;
   const countries = (window.BTF_COUNTRIES || []).filter(country => country.code && country.name);
   const ghanaRegions = ['Ahafo','Ashanti','Bono','Bono East','Central','Eastern','Greater Accra','North East','Northern','Oti','Savannah','Upper East','Upper West','Volta','Western','Western North'];
   const usStates = ['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'];
-  const nlProvinces = window.BTF_NL_PROVINCES || ['Drenthe','Flevoland','Friesland','Gelderland','Groningen','Limburg','North Brabant','North Holland','Overijssel','South Holland','Utrecht','Zeeland'];
+  const nlProvinces = ['Drenthe','Flevoland','Friesland','Gelderland','Groningen','Limburg','North Brabant','North Holland','Overijssel','South Holland','Utrecht','Zeeland'];
   const nlProvincesDutch = ['Drenthe','Flevoland','Friesland','Gelderland','Groningen','Limburg','Noord-Brabant','Noord-Holland','Overijssel','Zuid-Holland','Utrecht','Zeeland'];
-  const t = key => window.BTFI18n?.t(key) || key;
   const countryByCode = code => countries.find(country => country.code === code);
   const flag = code => String(code || '').toUpperCase().replace(/[A-Z]/g, char => String.fromCodePoint(char.charCodeAt(0) + 127397));
+  const language = () => window.BTFI18n?.getLanguage() || 'en';
   const localizedCountryName = country => {
     if (!country) return '';
-    const language = window.BTFI18n?.getLanguage() || 'en';
     try {
-      if (typeof Intl.DisplayNames === 'function') return new Intl.DisplayNames([language], {type:'region'}).of(country.code) || country.name;
+      if (typeof Intl.DisplayNames === 'function') return new Intl.DisplayNames([language()], {type:'region'}).of(country.code) || country.name;
     } catch (_) {}
     return country.name;
   };
-  const amount = value => Number.isInteger(Number(value)) ? Number(value).toLocaleString('en-US') : Number(value || 0).toFixed(2);
-  const formatGhs = value => `GH₵${amount(value)}`;
-  const formatEur = value => `€${amount(value)}`;
-  const itemEuroPrice = item => Number(item.euroPrice ?? (/sweatshirt/i.test(item.name || '') ? 55 : 40));
-  const dualMarkup = (ghs, eur) => `<span class="dual-currency"><span><small>${t('currency.ghanaPrice')}</small>${formatGhs(ghs)}</span><span><small>${t('currency.euroPrice')}</small>${formatEur(eur)}</span></span>`;
-  const subtotalGhs = bag.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
-  const subtotalEur = bag.reduce((sum, item) => sum + itemEuroPrice(item) * Number(item.qty || 0), 0);
-  const processingFee = value => Math.round(value * 0.0295 * 100) / 100;
+  const orderedCountries = () => [...countries].sort((a,b) => {
+    const priority = code => code === 'GH' ? 0 : code === 'NL' ? 1 : 2;
+    return priority(a.code) - priority(b.code) || localizedCountryName(a).localeCompare(localizedCountryName(b));
+  });
+
+  // Convert any legacy local-currency cart records to the single EUR price model.
+  let bag = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem('btf-bag') || '[]');
+    bag = Array.isArray(stored) ? stored : [];
+  } catch (_) { bag = []; }
+  bag = bag.map(item => {
+    const name = String(item.name || '');
+    const oldPrice = Number(item.price);
+    let euroPrice = Number(item.euroPrice ?? oldPrice);
+    if (oldPrice === 350 || euroPrice === 350) euroPrice = 40;
+    if (oldPrice === 700 || euroPrice === 700) euroPrice = 55;
+    if (!Number.isFinite(euroPrice) || euroPrice <= 0) euroPrice = /sweatshirt/i.test(name) ? 55 : 40;
+    const next = {...item, price:euroPrice};
+    delete next.euroPrice;
+    return next;
+  });
+  try { localStorage.setItem('btf-bag', JSON.stringify(bag)); } catch (_) {}
+
+  const itemSubtotal = bag.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
+  const processingFee = amount => Math.round(amount * 0.0295 * 100) / 100;
+  const money = value => {
+    const locale = language() === 'nl' ? 'nl-NL' : 'en-IE';
+    const formatted = Number(value || 0).toLocaleString(locale, {minimumFractionDigits:2, maximumFractionDigits:2});
+    return `€${formatted}`;
+  };
   const colourLabel = colour => {
-    const lower = String(colour || '').toLowerCase();
-    return lower === 'white' ? t('shop.white') : lower === 'cream' ? t('shop.cream') : lower === 'black' ? t('shop.black') : colour;
+    const key = String(colour || '').toLowerCase();
+    if (key === 'white') return t('shop.white');
+    if (key === 'black') return t('shop.black');
+    if (key === 'cream') return t('shop.cream');
+    return colour || '';
   };
   const productLabel = item => /sweatshirt/i.test(item.name || '') ? t('product.sweatshirtTitle') : t('product.shirtTitle');
 
-  function renderItems() {
-    const markup = !bag.length
+  function renderSummaryItems() {
+    const markup = bag.length === 0
       ? `<p class="empty-summary"><span>${t('checkout.empty')}</span> <a href="shop.html">${t('checkout.emptyReturn')}</a></p>`
       : bag.map(item => {
-        const qty = Number(item.qty || 0);
-        const ghs = Number(item.price || 0) * qty;
-        const eur = itemEuroPrice(item) * qty;
-        const image = item.image || `images/shirt-${String(item.colour || 'black').toLowerCase()}-front.jpeg`;
-        const details = [colourLabel(item.colour), item.size ? `${t('product.size')} ${item.size}` : ''].filter(Boolean).join(' · ');
-        return `<div class="summary-item"><img src="${image}" alt=""><div><h3>${productLabel(item)}</h3><p>${details}</p><p>${t('checkout.quantity')}: ${qty}</p></div><strong>${dualMarkup(ghs, eur)}</strong></div>`;
-      }).join('');
+          const qty = Math.max(1, Number(item.qty || 1));
+          const image = item.image || `images/shirt-${String(item.colour || 'black').toLowerCase()}-front.jpeg`;
+          const details = [colourLabel(item.colour), item.size ? `${t('product.size')} ${item.size}` : ''].filter(Boolean).join(' · ');
+          return `<div class="summary-item"><img src="${image}" alt=""><div><h3>${productLabel(item)}</h3><p>${details}</p><p>${t('checkout.quantity')}: ${qty}</p></div><strong>${money(Number(item.price || 0) * qty)}</strong></div>`;
+        }).join('');
     $('summaryItems').innerHTML = markup;
     $('summaryItemsMobile').innerHTML = markup;
   }
   function renderTotals() {
-    const feeGhs = processingFee(subtotalGhs);
-    const feeEur = processingFee(subtotalEur);
-    ['subtotal','subtotalMobile'].forEach(id => $(id).innerHTML = dualMarkup(subtotalGhs, subtotalEur));
-    ['delivery','deliveryMobile'].forEach(id => $(id).textContent = t('checkout.deliveryEstimate'));
-    ['processing','processingMobile'].forEach(id => $(id).innerHTML = dualMarkup(feeGhs, feeEur));
-    ['total','totalMobile'].forEach(id => $(id).innerHTML = dualMarkup(subtotalGhs + feeGhs, subtotalEur + feeEur));
-  }
-  renderItems();
-  renderTotals();
-
-  function fillCountryOptions(select, includeDial) {
-    const selected = select.value || 'GH';
-    // The two primary delivery markets are deliberately first; all other countries follow alphabetically.
-    const ordered = [...countries].sort((a,b) => {
-      const priority = code => code === 'GH' ? 0 : code === 'NL' ? 1 : 2;
-      return priority(a.code) - priority(b.code) || localizedCountryName(a).localeCompare(localizedCountryName(b));
-    });
-    select.innerHTML = ordered.map(country => {
-      const name = localizedCountryName(country);
-      const label = `${flag(country.code)} ${name}`;
-      return `<option value="${country.code}">${label}</option>`;
-    }).join('');
-    select.value = countryByCode(selected) ? selected : 'GH';
+    const fee = processingFee(itemSubtotal);
+    ['subtotal','subtotalMobile'].forEach(id => { $(id).textContent = money(itemSubtotal); });
+    ['delivery','deliveryMobile'].forEach(id => { $(id).textContent = t('checkout.deliveryEstimate'); });
+    ['processing','processingMobile'].forEach(id => { $(id).textContent = money(fee); });
+    ['total','totalMobile'].forEach(id => { $(id).textContent = money(itemSubtotal + fee); });
   }
 
-  const countrySelect = $('countrySelect');
-  const phoneCountry = $('phoneCountry');
-  fillCountryOptions(countrySelect, false);
-  fillCountryOptions(phoneCountry, true);
-  countrySelect.value = 'GH';
-  phoneCountry.value = 'GH';
+  let phoneCountryCode = 'GH';
+  let deliveryCountryCode = 'GH';
+  const pickerDefinitions = [
+    {id:'phoneCountryPicker', trigger:'phoneCountryTrigger', menu:'phoneCountryMenu', search:'phoneCountrySearch', options:'phoneCountryOptions', flag:'phoneCountryFlag', name:'phoneCountryName', dial:'phoneDialCode', type:'phone'},
+    {id:'deliveryCountryPicker', trigger:'deliveryCountryTrigger', menu:'deliveryCountryMenu', search:'deliveryCountrySearch', options:'deliveryCountryOptions', flag:'deliveryCountryFlag', name:'deliveryCountryName', type:'delivery'}
+  ];
+  const closePickers = except => pickerDefinitions.forEach(def => {
+    if (def.id === except) return;
+    const menu = $(def.menu);
+    const trigger = $(def.trigger);
+    if (menu) menu.hidden = true;
+    trigger?.setAttribute('aria-expanded','false');
+  });
 
-  // Custom flag pickers avoid platform-dependent native-select rendering of flag emoji.
-  const countryPickers = new Map();
-  function refreshCountryPicker(select) {
-    const wrapper = select.closest('.phone-country-wrap, .country-select-wrap');
-    if (!wrapper) return;
-    let picker = countryPickers.get(select);
-    if (!picker) {
-      picker = document.createElement('div');
-      picker.className = 'country-picker';
-      picker.innerHTML = `<button type="button" class="country-picker-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="picker-flag"></span><span class="picker-name"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="country-picker-menu" hidden><input class="country-picker-search" type="search" autocomplete="off" placeholder="${t('checkout.searchCountries')}" aria-label="${t('checkout.searchCountries')}"><div class="country-picker-options" role="listbox"></div></div>`;
-      wrapper.appendChild(picker);
-      countryPickers.set(select, picker);
-      const trigger = picker.querySelector('.country-picker-trigger');
-      const menu = picker.querySelector('.country-picker-menu');
-      const search = picker.querySelector('.country-picker-search');
-      trigger.addEventListener('click', () => {
-        const opening = menu.hidden;
-        document.querySelectorAll('.country-picker-menu').forEach(other => other.hidden = true);
-        document.querySelectorAll('.country-picker-trigger').forEach(other => other.setAttribute('aria-expanded','false'));
-        menu.hidden = !opening;
-        trigger.setAttribute('aria-expanded', String(opening));
-        if (opening) { search.value = ''; picker.querySelectorAll('[role=option]').forEach(option => option.hidden = false); search.focus(); }
-      });
-      search.addEventListener('input', () => {
-        const q = search.value.trim().toLocaleLowerCase();
-        picker.querySelectorAll('[role=option]').forEach(option => { option.hidden = !option.dataset.search.includes(q); });
-      });
-      picker.querySelector('.country-picker-options').addEventListener('click', event => {
-        const option = event.target.closest('[data-country-code]');
-        if (!option) return;
-        select.value = option.dataset.countryCode;
-        select.dispatchEvent(new Event('change', {bubbles:true}));
-        menu.hidden = true;
-        trigger.setAttribute('aria-expanded','false');
-      });
-    }
-    const selected = countryByCode(select.value) || countryByCode('GH');
-    picker.querySelector('.picker-flag').textContent = flag(selected.code);
-    picker.querySelector('.picker-name').textContent = localizedCountryName(selected);
-    picker.querySelector('.country-picker-search').placeholder = t('checkout.searchCountries');
-    picker.querySelector('.country-picker-search').setAttribute('aria-label', t('checkout.searchCountries'));
-    const ordered = [...countries].sort((a,b) => {
-      const priority = code => code === 'GH' ? 0 : code === 'NL' ? 1 : 2;
-      return priority(a.code) - priority(b.code) || localizedCountryName(a).localeCompare(localizedCountryName(b));
-    });
-    picker.querySelector('.country-picker-options').innerHTML = ordered.map(country => {
+  function renderPicker(def) {
+    const selectedCode = def.type === 'phone' ? phoneCountryCode : deliveryCountryCode;
+    const selected = countryByCode(selectedCode) || countryByCode('GH');
+    const trigger = $(def.trigger);
+    const menu = $(def.menu);
+    const search = $(def.search);
+    const options = $(def.options);
+    if (!selected || !trigger || !menu || !search || !options) return;
+
+    $(def.flag).textContent = flag(selected.code);
+    if ($(def.name)) $(def.name).textContent = localizedCountryName(selected);
+    if (def.dial) $(def.dial).textContent = selected.dial || '';
+    search.placeholder = t('checkout.searchCountries');
+    search.setAttribute('aria-label', def.type === 'phone' ? t('checkout.phoneCountryAria') : t('checkout.deliveryCountryAria'));
+
+    options.innerHTML = orderedCountries().map(country => {
       const name = localizedCountryName(country);
-      return `<button type="button" role="option" aria-selected="${country.code === select.value}" data-country-code="${country.code}" data-search="${(name + ' ' + country.code).toLocaleLowerCase()}"><span class="picker-flag">${flag(country.code)}</span><span>${name}</span></button>`;
+      const dial = def.type === 'phone' ? `<span class="country-option-dial">${country.dial || ''}</span>` : '';
+      return `<button type="button" role="option" aria-selected="${country.code === selectedCode}" data-country-code="${country.code}" data-search="${(name + ' ' + country.name + ' ' + country.code + ' ' + (country.dial || '')).toLocaleLowerCase()}"><span class="picker-flag" aria-hidden="true">${flag(country.code)}</span><span class="picker-name">${name}</span>${dial}</button>`;
     }).join('');
   }
-  refreshCountryPicker(countrySelect);
-  refreshCountryPicker(phoneCountry);
+
+  pickerDefinitions.forEach(def => {
+    const trigger = $(def.trigger);
+    const menu = $(def.menu);
+    const search = $(def.search);
+    const options = $(def.options);
+    trigger.addEventListener('click', () => {
+      const opening = menu.hidden;
+      closePickers(def.id);
+      menu.hidden = !opening;
+      trigger.setAttribute('aria-expanded', String(opening));
+      if (opening) { search.value = ''; options.querySelectorAll('[role="option"]').forEach(option => { option.hidden = false; }); search.focus(); }
+    });
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLocaleLowerCase();
+      options.querySelectorAll('[role="option"]').forEach(option => { option.hidden = !option.dataset.search.includes(query); });
+    });
+    options.addEventListener('click', event => {
+      const option = event.target.closest('[data-country-code]');
+      if (!option) return;
+      if (def.type === 'phone') phoneCountryCode = option.dataset.countryCode;
+      else {
+        deliveryCountryCode = option.dataset.countryCode;
+        buildAddressFields();
+      }
+      renderPicker(def);
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded','false');
+    });
+  });
   document.addEventListener('click', event => {
     if (event.target.closest('.country-picker')) return;
-    document.querySelectorAll('.country-picker-menu').forEach(menu => menu.hidden = true);
-    document.querySelectorAll('.country-picker-trigger').forEach(trigger => trigger.setAttribute('aria-expanded','false'));
+    closePickers(null);
   });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closePickers(null); });
 
-  function updatePhoneCountryPreview() {
-    const selected = countryByCode(phoneCountry.value);
-    $('phoneFlagPreview').textContent = flag(phoneCountry.value);
-    $('phoneDialPreview').textContent = selected?.dial || '';
-  }
-  phoneCountry.addEventListener('change', () => { updatePhoneCountryPreview(); refreshCountryPicker(phoneCountry); });
-  updatePhoneCountryPreview();
-
-  const optionList = (items, placeholderKey) => `<option value="">${t(placeholderKey)}</option>${items.map(item => `<option value="${item}">${item}</option>`).join('')}`;
-  const field = (labelKey, id, required=true, placeholderKey='', autocomplete='') => {
+  const optionMarkup = (values, placeholder) => `<option value="">${placeholder}</option>${values.map(value => `<option value="${value}">${value}</option>`).join('')}`;
+  const inputField = (labelKey, id, required=true, placeholderKey='', autocomplete='') => {
+    const requiredAttr = required ? 'required' : '';
     const placeholder = placeholderKey ? `placeholder="${t(placeholderKey)}"` : '';
     const auto = autocomplete ? `autocomplete="${autocomplete}"` : '';
-    return `<label><span data-i18n="${labelKey}">${t(labelKey)}</span><input id="${id}" name="${id}" type="text" ${required ? 'required' : ''} ${placeholder} ${auto}></label>`;
+    return `<label class="generated-address-field"><span>${t(labelKey)}</span><input id="${id}" name="${id}" type="text" ${requiredAttr} ${placeholder} ${auto}></label>`;
   };
-  const selectField = (labelKey, id, values, placeholderKey) => `<label><span data-i18n="${labelKey}">${t(labelKey)}</span><select id="${id}" name="${id}" required>${optionList(values, placeholderKey)}</select></label>`;
+  const selectField = (labelKey, id, values, promptKey) => `<label class="generated-address-field"><span>${t(labelKey)}</span><select id="${id}" name="${id}" required>${optionMarkup(values, t(promptKey))}</select></label>`;
 
-  function updateCountryFlag() {
-    const badge = $('countryFlagPreview');
-    if (badge) badge.textContent = flag(countrySelect.value);
-    countrySelect.dataset.selectedCountry = countrySelect.value;
-  }
   function buildAddressFields() {
-    const code = countrySelect.value;
     const root = $('addressFields');
-    if (!root || !countryByCode(code)) return;
-    const noteKey = code === 'GH' ? 'checkout.countryGhana' : code === 'NL' ? 'checkout.countryNl' : code === 'US' ? 'checkout.countryUs' : 'checkout.countryOther';
-    const note = `<div class="address-country-note"><span>${flag(code)}</span><p>${t(noteKey)}</p></div>`;
-    const deliveryTitle = $('deliveryCountryTitle');
-    const deliveryNote = $('deliveryCountryNote');
-    const countryName = localizedCountryName(countryByCode(code));
-    if (deliveryTitle) deliveryTitle.textContent = t('checkout.deliveryTitleFor').replace('{country}', countryName);
-    if (deliveryNote) deliveryNote.textContent = t(code === 'GH' ? 'checkout.deliveryNoteGhana' : code === 'NL' ? 'checkout.deliveryNoteNl' : code === 'US' ? 'checkout.deliveryNoteUs' : 'checkout.deliveryNoteOther');
-    let fields = '';
-    if (code === 'GH') {
-      fields = `${field('checkout.address','address',true,'checkout.streetPlaceholder','street-address')}
-        ${field('checkout.address2','address2',false,'checkout.addressLine2Placeholder','address-line2')}
-        <div class="field-grid">${field('checkout.city','city',true,'checkout.cityPlaceholder','address-level2')}${selectField('checkout.region','region',ghanaRegions,'checkout.selectRegion')}</div>
-        ${field('checkout.postal','postalCode',false,'checkout.ghanaGps','postal-code')}`;
-    } else if (code === 'NL') {
-      fields = `<div class="field-grid">${field('checkout.address','address',true,'checkout.streetPlaceholder','street-address')}${field('checkout.house','houseNumber',true,'checkout.housePlaceholder','on')}
-        </div><div class="field-grid">${field('checkout.postal','postalCode',true,'checkout.postcodePlaceholder','postal-code')}${field('checkout.city','city',true,'checkout.cityPlaceholder','address-level2')}</div>
-        ${selectField('checkout.province','region',(window.BTFI18n?.getLanguage() === 'nl' ? nlProvincesDutch : nlProvinces),'checkout.selectProvince')}
-        ${field('checkout.address2','address2',false,'checkout.addressLine2Placeholder','address-line2')}`;
-    } else if (code === 'US') {
-      fields = `${field('checkout.address','address',true,'checkout.streetPlaceholder','address-line1')}
-        ${field('checkout.address2','address2',false,'checkout.addressLine2Placeholder','address-line2')}
-        <div class="field-grid">${field('checkout.city','city',true,'checkout.cityPlaceholder','address-level2')}${selectField('checkout.state','region',usStates,'checkout.selectState')}</div>
-        ${field('checkout.postal','postalCode',true,'checkout.zipPlaceholder','postal-code')}`;
-    } else {
-      fields = `${field('checkout.otherAddress','address',true,'checkout.internationalAddress','address-line1')}
-        ${field('checkout.otherInfo','address2',false,'checkout.internationalAddress2','address-line2')}
-        <div class="field-grid">${field('checkout.city','city',true,'checkout.cityPlaceholder','address-level2')}${field('checkout.region','region',false,'checkout.regionPlaceholder','address-level1')}</div>
-        ${field('checkout.postal','postalCode',false,'checkout.postcodePlaceholder','postal-code')}`;
-    }
-    // Replacing this entire country-specific region removes all fields from the previous country.
-    root.dataset.country = code;
-    root.innerHTML = note + fields;
-    window.BTFI18n?.apply();
-    updateCountryFlag();
-    refreshCountryPicker(countrySelect);
-  }
-  buildAddressFields();
-  countrySelect.addEventListener('change', buildAddressFields);
+    const country = countryByCode(deliveryCountryCode);
+    if (!root || !country) return;
+    const countryName = localizedCountryName(country);
+    const noteKey = deliveryCountryCode === 'GH' ? 'checkout.countryGhana' : deliveryCountryCode === 'NL' ? 'checkout.countryNl' : deliveryCountryCode === 'US' ? 'checkout.countryUs' : 'checkout.countryOther';
+    const deliveryNoteKey = deliveryCountryCode === 'GH' ? 'checkout.deliveryNoteGhana' : deliveryCountryCode === 'NL' ? 'checkout.deliveryNoteNl' : deliveryCountryCode === 'US' ? 'checkout.deliveryNoteUs' : 'checkout.deliveryNoteOther';
+    $('deliveryCountryTitle').textContent = t('checkout.deliveryTitleFor').replace('{country}', countryName);
+    $('deliveryCountryNote').textContent = t(deliveryNoteKey);
 
-  window.addEventListener('btf:languagechange', () => {
-    const deliveryCountry = countrySelect.value;
-    const phoneCodeCountry = phoneCountry.value;
-    fillCountryOptions(countrySelect, false);
-    fillCountryOptions(phoneCountry, true);
-    countrySelect.value = deliveryCountry;
-    phoneCountry.value = phoneCodeCountry;
-    refreshCountryPicker(countrySelect);
-    refreshCountryPicker(phoneCountry);
-    updatePhoneCountryPreview();
+    let fields = '';
+    if (deliveryCountryCode === 'GH') {
+      fields = `${inputField('checkout.address','address',true,'checkout.streetPlaceholder','street-address')}
+        ${inputField('checkout.address2','address2',false,'checkout.addressLine2Placeholder','address-line2')}
+        <div class="field-grid">${inputField('checkout.city','city',true,'checkout.cityPlaceholder','address-level2')}${selectField('checkout.region','region',ghanaRegions,'checkout.selectRegion')}</div>
+        ${inputField('checkout.ghanaGps','postalCode',false,'checkout.ghanaGps','postal-code')}`;
+    } else if (deliveryCountryCode === 'NL') {
+      const provinces = language() === 'nl' ? nlProvincesDutch : nlProvinces;
+      fields = `<div class="field-grid">${inputField('checkout.address','address',true,'checkout.streetPlaceholder','street-address')}${inputField('checkout.house','houseNumber',true,'checkout.housePlaceholder','on')}</div>
+        <div class="field-grid">${inputField('checkout.postal','postalCode',true,'checkout.postcodePlaceholder','postal-code')}${inputField('checkout.city','city',true,'checkout.cityPlaceholder','address-level2')}</div>
+        ${selectField('checkout.province','region',provinces,'checkout.selectProvince')}
+        ${inputField('checkout.address2','address2',false,'checkout.addressLine2Placeholder','address-line2')}`;
+    } else if (deliveryCountryCode === 'US') {
+      fields = `${inputField('checkout.address','address',true,'checkout.streetPlaceholder','address-line1')}
+        ${inputField('checkout.address2','address2',false,'checkout.addressLine2Placeholder','address-line2')}
+        <div class="field-grid">${inputField('checkout.city','city',true,'checkout.cityPlaceholder','address-level2')}${selectField('checkout.state','region',usStates,'checkout.selectState')}</div>
+        ${inputField('checkout.postal','postalCode',true,'checkout.zipPlaceholder','postal-code')}`;
+    } else {
+      fields = `${inputField('checkout.otherAddress','address',true,'checkout.internationalAddress','address-line1')}
+        ${inputField('checkout.otherInfo','address2',false,'checkout.internationalAddress2','address-line2')}
+        <div class="field-grid">${inputField('checkout.city','city',true,'checkout.cityPlaceholder','address-level2')}${inputField('checkout.region','region',false,'checkout.regionPlaceholder','address-level1')}</div>
+        ${inputField('checkout.postal','postalCode',false,'checkout.postcodePlaceholder','postal-code')}`;
+    }
+    root.dataset.country = deliveryCountryCode;
+    root.innerHTML = `<div class="address-country-note"><span aria-hidden="true">${flag(deliveryCountryCode)}</span><p>${t(noteKey)}</p></div>${fields}`;
+  }
+
+  function refreshLocalizedCheckout() {
+    const root = $('addressFields');
+    const saved = {};
+    root?.querySelectorAll('input,select').forEach(field => { saved[field.id] = field.value; });
+    pickerDefinitions.forEach(renderPicker);
     buildAddressFields();
-    renderItems();
+    Object.entries(saved).forEach(([id, value]) => {
+      const field = $(id);
+      if (!field) return;
+      let nextValue = value;
+      if (id === 'region' && deliveryCountryCode === 'NL') {
+        const provincePairs = {'North Brabant':'Noord-Brabant','North Holland':'Noord-Holland','South Holland':'Zuid-Holland'};
+        const reversePairs = Object.fromEntries(Object.entries(provincePairs).map(([en,nl]) => [nl,en]));
+        if (language() === 'nl') nextValue = provincePairs[value] || value;
+        else nextValue = reversePairs[value] || value;
+      }
+      field.value = nextValue;
+    });
+    renderSummaryItems();
     renderTotals();
-  });
+  }
+
+  refreshLocalizedCheckout();
+  window.addEventListener('btf:languagechange', refreshLocalizedCheckout);
 
   const modal = $('checkoutModal');
   $('checkoutForm').addEventListener('submit', event => {
     event.preventDefault();
-    if (!bag.length) {
-      alert(t('checkout.emptyAlert'));
-      return;
-    }
+    if (!bag.length) { alert(t('checkout.emptyAlert')); return; }
     if (!$('checkoutForm').reportValidity()) return;
-    const phoneCountryData = countryByCode(phoneCountry.value);
-    const deliveryCountry = countryByCode(countrySelect.value);
-    const phoneNumber = $('phone').value.trim();
+
+    const phoneCountry = countryByCode(phoneCountryCode);
+    const deliveryCountry = countryByCode(deliveryCountryCode);
+    const rawPhone = $('phone').value.trim();
+    const nationalNumber = rawPhone.replace(/[^0-9]/g, '').replace(/^0+/, '');
     const customer = {
       email: $('email').value.trim(),
-      phoneCountry: phoneCountry.value,
-      phoneDialCode: phoneCountryData?.dial || '',
-      phone: phoneNumber,
-      phoneE164: `${phoneCountryData?.dial || ''}${phoneNumber.replace(/[^0-9]/g, '')}`,
+      phoneCountry: phoneCountryCode,
+      phoneDialCode: phoneCountry?.dial || '',
+      phone: rawPhone,
+      phoneE164: `${phoneCountry?.dial || ''}${nationalNumber}`,
       firstName: $('firstName').value.trim(),
       lastName: $('lastName').value.trim(),
-      country: countrySelect.value,
+      country: deliveryCountryCode,
       countryName: localizedCountryName(deliveryCountry),
       address: $('address')?.value.trim() || '',
       address2: $('address2')?.value.trim() || '',
@@ -247,21 +246,18 @@
       postalCode: $('postalCode')?.value.trim() || '',
       note: $('note').value.trim()
     };
-    const feeGhs = processingFee(subtotalGhs);
-    const feeEur = processingFee(subtotalEur);
+    const fee = processingFee(itemSubtotal);
     const order = {
       customer,
       items: bag,
-      subtotalGhs,
-      subtotalEur,
+      currency: 'EUR',
+      subtotalEur: itemSubtotal,
       delivery: t('checkout.deliveryEstimate'),
-      processingFeeGhs: feeGhs,
-      processingFeeEur: feeEur,
-      totalBeforeDeliveryGhs: subtotalGhs + feeGhs,
-      totalBeforeDeliveryEur: subtotalEur + feeEur
+      processingFeeEur: fee,
+      totalBeforeDeliveryEur: itemSubtotal + fee
     };
     try { localStorage.setItem('btf-pending-order', JSON.stringify(order)); }
-    catch (_) { alert('Could not save the order details in this browser.'); return; }
+    catch (_) { alert(t('checkout.saveError')); return; }
     modal.classList.add('open');
     modal.setAttribute('aria-hidden','false');
   });
@@ -273,16 +269,6 @@
   };
   $('modalClose').addEventListener('click', returnToShop);
   $('modalOkay').addEventListener('click', returnToShop);
-  modal.addEventListener('click', event => {
-    if (event.target === modal) {
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden','true');
-    }
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden','true');
-    }
-  });
+  modal.addEventListener('click', event => { if (event.target === modal) returnToShop(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && modal.classList.contains('open')) returnToShop(); });
 })();

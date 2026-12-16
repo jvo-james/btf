@@ -33,25 +33,38 @@
           <label><span data-i18n="checkout.email">Email address</span><input id="email" type="email" autocomplete="email" placeholder="you@example.com" data-i18n-placeholder="checkout.emailPlaceholder" required></label>
           <label class="phone-label">
             <span data-i18n="checkout.phone">Phone number</span>
-            <div class="phone-grid">
-              <div class="phone-country-wrap">
-                <span id="phoneFlagPreview" class="country-flag" aria-hidden="true">🇬🇭</span>
-                <select id="phoneCountry" aria-label="Choose phone country and calling code" data-i18n-aria="checkout.phoneCountryAria" required></select>
+            <div class="phone-entry">
+              <div class="country-picker country-picker-phone" id="phoneCountryPicker">
+                <button type="button" class="country-picker-trigger" id="phoneCountryTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose phone country" data-i18n-aria="checkout.phoneCountryAria">
+                  <span class="picker-flag" id="phoneCountryFlag" aria-hidden="true">🇬🇭</span>
+                  <span class="country-dial-code" id="phoneDialCode">+233</span>
+                  <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="country-picker-menu" id="phoneCountryMenu" hidden>
+                  <input class="country-picker-search" id="phoneCountrySearch" type="search" autocomplete="off" placeholder="Search countries..." data-i18n-placeholder="checkout.searchCountries" aria-label="Search phone countries">
+                  <div class="country-picker-options" id="phoneCountryOptions" role="listbox" aria-label="Phone countries"></div>
+                </div>
               </div>
-              <div class="phone-number-wrap">
-                <span id="phoneDialPreview" class="phone-dial-prefix" aria-hidden="true">+233</span>
-                <input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Enter phone number" data-i18n-placeholder="checkout.phonePlaceholder" required>
-              </div>
+              <input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Enter phone number" data-i18n-placeholder="checkout.phonePlaceholder" required>
             </div>
-            <small class="field-hint" data-i18n="checkout.phoneCountry">Choose country code by flag</small>
           </label>
         </section>
 
         <section class="checkout-section">
           <h2 data-i18n="checkout.deliveryAddress">Delivery address</h2>
           <div class="country-first">
-            <label for="countrySelect"><span data-i18n="checkout.country">Country / region</span></label>
-            <div class="country-select-wrap"><span id="countryFlagPreview" class="country-flag" aria-hidden="true">🇬🇭</span><select id="countrySelect" required aria-label="Choose delivery country" data-i18n-aria="checkout.deliveryCountryAria"></select></div>
+            <label><span data-i18n="checkout.country">Country / region</span></label>
+            <div class="country-picker country-picker-delivery" id="deliveryCountryPicker">
+              <button type="button" class="country-picker-trigger" id="deliveryCountryTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose delivery country" data-i18n-aria="checkout.deliveryCountryAria">
+                <span class="picker-flag" id="deliveryCountryFlag" aria-hidden="true">🇬🇭</span>
+                <span class="picker-name" id="deliveryCountryName">Ghana</span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+              <div class="country-picker-menu" id="deliveryCountryMenu" hidden>
+                <input class="country-picker-search" id="deliveryCountrySearch" type="search" autocomplete="off" placeholder="Search countries..." data-i18n-placeholder="checkout.searchCountries" aria-label="Search delivery countries">
+                <div class="country-picker-options" id="deliveryCountryOptions" role="listbox" aria-label="Delivery countries"></div>
+              </div>
+            </div>
           </div>
           <div class="field-grid name-grid">
             <label><span data-i18n="checkout.first">First name</span><input id="firstName" autocomplete="given-name" required></label>
@@ -70,11 +83,11 @@
           <p class="section-kicker" data-i18n="checkout.yourBag">YOUR BAG</p><h2 data-i18n="checkout.summary">Order summary</h2>
           <div id="summaryItemsMobile"></div>
           <div class="summary-lines">
-            <div><span data-i18n="checkout.subtotal">Subtotal</span><strong id="subtotalMobile">GH₵0.00 / €0.00</strong></div>
+            <div><span data-i18n="checkout.subtotal">Subtotal</span><strong id="subtotalMobile">€0.00</strong></div>
             <div><span data-i18n="checkout.deliveryFee">Delivery</span><strong id="deliveryMobile" data-i18n="checkout.deliveryEstimate">Estimated after checkout</strong></div>
-            <div><span data-i18n="checkout.fee">Processing fee</span><strong id="processingMobile">GH₵0.00 / €0.00</strong></div>
+            <div><span data-i18n="checkout.fee">Processing fee</span><strong id="processingMobile">€0.00</strong></div>
           </div>
-          <div class="summary-total"><span data-i18n="checkout.total">Total</span><strong id="totalMobile">GH₵0.00 / €0.00</strong></div>
+          <div class="summary-total"><span data-i18n="checkout.total">Total</span><strong id="totalMobile">€0.00</strong></div>
           <p class="summary-foot" data-i18n="checkout.summaryFoot">Delivery will be added once your location has been confirmed.</p>
         </aside>
 
@@ -87,11 +100,11 @@
       <p class="section-kicker" data-i18n="checkout.yourBag">YOUR BAG</p><h2 data-i18n="checkout.summary">Order summary</h2>
       <div id="summaryItems"></div>
       <div class="summary-lines">
-        <div><span data-i18n="checkout.subtotal">Subtotal</span><strong id="subtotal">GH₵0.00 / €0.00</strong></div>
+        <div><span data-i18n="checkout.subtotal">Subtotal</span><strong id="subtotal">€0.00</strong></div>
         <div><span data-i18n="checkout.deliveryFee">Delivery</span><strong id="delivery" data-i18n="checkout.deliveryEstimate">Estimated after checkout</strong></div>
-        <div><span data-i18n="checkout.fee">Processing fee</span><strong id="processing">GH₵0.00 / €0.00</strong></div>
+        <div><span data-i18n="checkout.fee">Processing fee</span><strong id="processing">€0.00</strong></div>
       </div>
-      <div class="summary-total"><span data-i18n="checkout.total">Total</span><strong id="total">GH₵0.00 / €0.00</strong></div>
+      <div class="summary-total"><span data-i18n="checkout.total">Total</span><strong id="total">€0.00</strong></div>
       <p class="summary-foot" data-i18n="checkout.summaryFoot">Delivery will be added once your location has been confirmed.</p>
     </aside>
   </main>

@@ -99,121 +99,218 @@ a { color:inherit; text-decoration:none; }
   .checkout-contacts { width:100%; }
 }
 
-/* Clearly identify the two local price references throughout the order summary. */
-.dual-currency { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; white-space: nowrap; }
-.dual-currency span { display: flex; align-items: baseline; justify-content: flex-end; gap: 5px; }
-.dual-currency small { color: #89837c; font-size: 7px; letter-spacing: .09em; font-weight: 900; }
-.dual-currency span:last-child { color: #4f4a44; font-size: 1em; }
-.dual-currency span:last-child small { color: #89837c; }
+/* Clean flag-led country pickers and a separate phone-number input. */
+.phone-entry {
+  display: grid;
+  grid-template-columns: minmax(145px, .9fr) minmax(0, 1.1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+.phone-entry > input { min-height: 50px; }
+.country-picker { position: relative; width: 100%; min-width: 0; }
+.country-picker-trigger {
+  width: 100%; min-height: 50px; display: flex; align-items: center; gap: 9px;
+  padding: 10px 12px; border: 1px solid #dcdcdc; border-radius: 0;
+  background: #fff; color: #222; text-align: left; font: 700 12px var(--sans);
+  cursor: pointer;
+}
+.country-picker-trigger:hover { border-color: #aaa39b; }
+.country-picker-trigger:focus-visible { outline: 2px solid rgba(200,16,46,.32); outline-offset: 2px; }
+.country-picker-trigger .picker-flag { flex: 0 0 auto; font-size: 21px; line-height: 1; }
+.country-picker-trigger .picker-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.country-picker-trigger > i { flex: 0 0 auto; margin-left: auto; color: #777; font-size: 10px; }
+.country-picker-phone .country-picker-trigger { gap: 7px; }
+.country-dial-code { flex: 0 0 auto; padding: 4px 6px; background: #f3f1ee; color: #333; font-size: 11px; font-weight: 900; white-space: nowrap; }
+.country-picker-menu {
+  position: absolute; z-index: 90; top: calc(100% + 6px); left: 0; right: 0;
+  display: flex; flex-direction: column; max-height: min(360px, 58vh);
+  padding: 9px; background: #fff; border: 1px solid #dedbd6;
+  box-shadow: 0 14px 38px rgba(0,0,0,.15);
+}
+.country-picker-menu[hidden] { display: none !important; }
+.country-picker-search {
+  flex: 0 0 auto; width: 100%; min-height: 42px; margin: 0 0 7px;
+  padding: 10px 11px; border: 1px solid #e2ded8; background: #fff; font: 12px var(--sans);
+}
+.country-picker-options { overflow-y: auto; overscroll-behavior: contain; }
+.country-picker-options button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px;
+  padding: 8px 9px; border: 0; background: #fff; color: #252321;
+  text-align: left; font: 12px var(--sans); cursor: pointer;
+}
+.country-picker-options button:hover,
+.country-picker-options button[aria-selected="true"] { background: #f4f1ed; }
+.country-picker-options button[hidden] { display: none !important; }
+.country-picker-options .picker-flag { flex: 0 0 25px; font-size: 19px; line-height: 1; }
+.country-picker-options .picker-name { flex: 1 1 auto; min-width: 0; }
+.country-option-dial { color: #777; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.country-first { gap: 8px; }
+.country-first .country-picker-trigger { min-height: 52px; background: #fbfaf8; border-color: #cfc9c1; }
+.address-fields { padding-top: 4px; }
+.address-fields .generated-address-field { margin-bottom: 16px; }
+.address-fields .field-grid { gap: 12px; }
+.address-country-note {
+  display: flex; align-items: center; gap: 11px; margin: 0 0 17px; padding: 13px 14px;
+  border-left: 3px solid var(--brand-red); background: #f8f7f5; color: #45413d; font-size: 11px;
+}
+.address-country-note > span { font-size: 21px; }
+.address-country-note p { margin: 0; line-height: 1.5; font-weight: 700; }
 .checkout-header-actions .language-switcher { flex: 0 0 auto; }
 .checkout-header-actions .language-select { max-width: 72px; }
-.country-first select, .phone-grid select { min-height: 48px; font-size: 12px; }
-.address-country-note { border-left: 3px solid var(--brand-red); }
 @media(max-width:520px) {
-  .checkout-header { grid-template-columns: minmax(0, 1fr) auto; }
+  .phone-entry { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .phone-entry .country-picker-trigger { padding: 9px 7px; gap: 5px; font-size: 11px; }
+  .phone-entry .picker-flag { font-size: 18px; }
+  .phone-entry .country-dial-code { padding: 3px 4px; font-size: 10px; }
+  .country-picker-menu { max-height: 55vh; }
+  .country-first .country-picker-trigger { padding-inline: 11px; }
+  .checkout-header { grid-template-columns: minmax(0,1fr) auto; }
   .checkout-header .wordmark { font-size: 17px; letter-spacing: .07em; }
   .checkout-header-actions { min-width: 0; gap: 7px; }
   .checkout-header-actions .language-select { width: 50px; padding: 7px 2px; text-align: center; }
+  .field-grid { grid-template-columns: 1fr; gap: 0; }
+  .order-summary { padding: 23px 18px; }
+  .summary-item { grid-template-columns: 65px minmax(0,1fr); }
+  .summary-item img { width: 65px; height: 82px; }
+  .summary-item strong { grid-column: 2; }
+  .summary-lines>div { align-items: flex-start; }
+  .checkout-footer { align-items: flex-start; }
+  .checkout-contacts { width: 100%; }
 }
-.country-select-wrap { display:flex; align-items:center; gap:10px; width:100%; min-height:50px; border:1px solid #dcdcdc; background:#fff; padding:0 10px; }
-.country-select-wrap:focus-within { border-color:var(--navy); box-shadow:0 0 0 2px rgba(200,16,46,.08); }
-.country-flag { flex:0 0 27px; font-size:22px; line-height:1; text-align:center; }
-.country-select-wrap select { flex:1; min-width:0; border:0 !important; box-shadow:none !important; padding-left:2px !important; }
-.country-select-wrap select:focus { outline:0; }
 
 
-/* Country selectors visibly pair a national flag with the selected calling prefix. */
-.country-first {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 24px !important;
-  color: #555;
-  font-size: 11px;
+/* Refined, single-shell checkout controls (replaces the old nested field look). */
+.checkout-section,
+.checkout-section * { box-sizing: border-box; }
+.phone-entry {
+  display: grid;
+  grid-template-columns: minmax(132px, 0.78fr) minmax(0, 1.22fr);
+  gap: 0;
+  width: 100%;
+  border: 1px solid #d8d5d0;
+  background: #fff;
+  min-height: 56px;
+  align-items: stretch;
 }
-.country-first > label { margin: 0 !important; }
-.phone-country-wrap, .phone-number-wrap {
-  display: flex;
-  align-items: center;
+.phone-entry:focus-within {
+  border-color: #252b35;
+  box-shadow: 0 0 0 2px rgba(37,43,53,.08);
+}
+.phone-entry .country-picker { min-width: 0; width: auto; }
+.phone-entry .country-picker-trigger {
+  min-height: 54px;
+  height: 100%;
+  border: 0;
+  border-right: 1px solid #e7e4df;
+  border-radius: 0;
+  background: #f8f7f5;
+  padding: 9px 11px;
+  gap: 7px;
+  box-shadow: none;
+}
+.phone-entry .country-picker-trigger:hover { background: #f1efeb; }
+.phone-entry .country-picker-trigger .picker-flag { font-size: 20px; }
+.phone-entry .country-picker-trigger .picker-name { display: none; }
+.phone-entry .country-picker-trigger .country-dial-code {
+  padding: 0;
+  background: transparent;
+  color: #252525;
+  font-size: 13px;
+  font-weight: 800;
+}
+.phone-entry .country-picker-trigger > i { margin-left: auto; }
+.phone-entry > input#phone {
+  width: 100%;
   min-width: 0;
-  min-height: 49px;
-  border: 1px solid #dcdcdc;
+  min-height: 54px;
+  height: 100%;
+  margin: 0;
+  padding: 13px 15px;
+  border: 0 !important;
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none !important;
   background: #fff;
 }
-.phone-country-wrap { gap: 5px; padding: 0 7px; }
-.phone-country-wrap .country-flag { flex-basis: 24px; font-size: 20px; }
-.phone-country-wrap select {
-  min-width: 0;
-  flex: 1;
-  border: 0 !important;
-  padding: 12px 2px !important;
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--sans);
-  font-size: 11px !important;
-  box-shadow: none !important;
+.phone-entry > input#phone:focus { border: 0; box-shadow: none; }
+.phone-entry .country-picker-menu {
+  top: calc(100% + 8px);
+  left: 0;
+  right: auto;
+  width: min(330px, calc(100vw - 48px));
+  border: 1px solid #dedbd6;
+  border-radius: 3px;
+  box-shadow: 0 18px 48px rgba(0,0,0,.16);
 }
-.phone-number-wrap { gap: 8px; padding-left: 11px; }
-.phone-dial-prefix {
-  flex: 0 0 auto;
-  color: #222;
-  font-size: 12px;
-  font-weight: 900;
-  white-space: nowrap;
+.country-first { display: block; margin: 0 0 20px; }
+.country-first > label { margin-bottom: 8px !important; }
+.country-picker-delivery { width: 100%; }
+.country-picker-delivery > .country-picker-trigger {
+  min-height: 58px;
+  border: 1px solid #d8d5d0;
+  border-radius: 2px;
+  background: #fff;
+  padding: 13px 15px;
+  font-size: 13px;
+  gap: 12px;
 }
-.phone-number-wrap input { border: 0 !important; padding-left: 0 !important; box-shadow: none !important; }
-.phone-number-wrap:focus-within, .phone-country-wrap:focus-within { border-color: var(--navy); box-shadow: 0 0 0 2px rgba(200,16,46,.08); }
-.country-select-wrap select {
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--sans);
+.country-picker-delivery > .country-picker-trigger .picker-flag { font-size: 23px; }
+.country-picker-delivery > .country-picker-trigger .picker-name { font-size: 12px; font-weight: 800; }
+.country-picker-delivery .country-picker-menu {
+  top: calc(100% + 7px);
+  width: 100%;
+  max-height: min(390px, 60vh);
+  border: 1px solid #dedbd6;
+  border-radius: 3px;
+  box-shadow: 0 18px 48px rgba(0,0,0,.16);
 }
-@media(max-width:520px) {
-  .phone-grid { grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); gap:7px; }
-  .phone-country-wrap { padding: 0 5px; gap:3px; }
-  .phone-country-wrap .country-flag { flex-basis: 21px; font-size:18px; }
-  .phone-country-wrap select { font-size:10px !important; }
-  .phone-number-wrap { gap:6px; padding-left:8px; }
+.country-picker-search {
+  box-sizing: border-box;
+  border-radius: 2px;
+  min-height: 44px;
 }
-
-/* Paired prices: unambiguous labels and consistent two-market hierarchy. */
-.dual-currency { display: inline-flex; flex-wrap: wrap; gap: 7px; align-items: stretch; }
-.dual-currency > span { display: inline-flex; flex-direction: column; gap: 3px; padding: 6px 8px; border: 1px solid #e6e1db; background: #faf9f7; line-height: 1.15; white-space: nowrap; }
-.dual-currency small { color: #766f67; font-size: 8px; font-weight: 900; letter-spacing: .07em; }
-.dual-currency > span:not(small) { font-weight: 900; }
-
-/* Flag-first country pickers: custom list keeps flags visible on every browser/OS. */
-.phone-country-wrap, .country-select-wrap { position: relative; min-width: 0; }
-.phone-country-wrap > select, .country-select-wrap > select {
-  position: absolute !important; width: 1px !important; height: 1px !important;
-  padding: 0 !important; margin: -1px !important; overflow: hidden !important;
-  clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important;
-}
-.phone-country-wrap > .country-flag, .country-select-wrap > .country-flag { display: none; }
-.country-picker { position: relative; flex: 1 1 auto; width: 100%; min-width: 0; }
-.country-picker-trigger {
-  width: 100%; min-height: 48px; display: flex; align-items: center; gap: 9px;
-  padding: 10px 12px; border: 1px solid #dcdcdc; border-radius: 0;
-  background: #fff; color: #222; text-align: left; font: 700 12px var(--sans);
-}
-.country-select-wrap .country-picker-trigger { background: #fbfaf8; border-color: #b6b0a9; }
-.country-picker-trigger .picker-flag { font-size: 20px; line-height: 1; }
-.country-picker-trigger .picker-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.country-picker-trigger i { color: #777; font-size: 10px; }
-.country-picker-menu {
-  position: absolute; z-index: 80; top: calc(100% + 5px); left: 0; right: 0;
-  max-height: min(360px, 55vh); display: flex; flex-direction: column;
-  padding: 8px; background: #fff; border: 1px solid #dedbd6;
-  box-shadow: 0 12px 35px rgba(0,0,0,.14);
-}
-.country-picker-menu[hidden] { display: none !important; }
-.country-picker-search { flex: 0 0 auto; width: 100%; padding: 10px 11px; border: 1px solid #e2ded8; margin-bottom: 7px; font-size: 12px; }
-.country-picker-options { overflow: auto; overscroll-behavior: contain; }
 .country-picker-options button {
-  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px;
-  padding: 7px 9px; border: 0; background: #fff; color: #252321; text-align: left; font-size: 12px;
+  min-height: 44px;
+  border-radius: 2px;
+  font-size: 12px;
 }
-.country-picker-options button:hover, .country-picker-options button[aria-selected="true"] { background: #f4f1ed; }
-.country-picker-options button[hidden] { display: none !important; }
-.country-picker-options .picker-flag { width: 24px; flex: 0 0 24px; font-size: 19px; }
-.phone-country-wrap .country-picker-trigger { min-height: 46px; }
-@media (max-width: 520px) {
-  .phone-grid { grid-template-columns: minmax(128px,.85fr) minmax(0,1.15fr); gap: 8px; }
-  .country-picker-trigger { padding-inline: 9px; }
+.generated-address-field { min-width: 0; }
+.generated-address-field select {
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 12px 38px 12px 13px;
+  border: 1px solid #d8d5d0;
+  border-radius: 2px;
+  background-color: #fff;
+  color: #252525;
+  font: 12px var(--sans);
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+.generated-address-field select:focus {
+  outline: 0;
+  border-color: #252b35;
+  box-shadow: 0 0 0 2px rgba(37,43,53,.08);
+}
+.address-country-note {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 2px 0 19px;
+  padding: 12px 14px;
+  border: 1px solid #e8e5e0;
+  background: #f8f7f5;
+}
+.address-country-note > span { font-size: 21px; line-height: 1; }
+.address-country-note p { margin: 0; color: #56534f; font-size: 11px; line-height: 1.55; }
+.country-picker-menu[hidden] { display: none !important; }
+@media (max-width: 560px) {
+  .phone-entry { grid-template-columns: 76px minmax(0,1fr); }
+  .phone-entry .country-picker-trigger { justify-content: center; padding: 8px 7px; }
+  .phone-entry .country-picker-trigger > i { margin-left: 0; }
+  .country-picker-delivery > .country-picker-trigger { min-height: 54px; }
 }
