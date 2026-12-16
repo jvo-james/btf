@@ -107,3 +107,7 @@
 .dual-currency > span { display: inline-flex; flex-direction: column; gap: 3px; padding: 6px 8px; border: 1px solid #e6e1db; background: #faf9f7; line-height: 1.15; white-space: nowrap; }
 .dual-currency small { color: #766f67; font-size: 8px; font-weight: 900; letter-spacing: .07em; }
 .dual-currency > span:not(small) { font-weight: 900; }
+
+.add-to-bag.is-unavailable, .add-to-bag:disabled { background:#dedbd5; color:#6d6962; cursor:not-allowed; }
+.add-to-bag.is-unavailable:hover, .add-to-bag:disabled:hover { background:#dedbd5; }
+.availability-message { margin:10px 0 0; color:#77736d; font-size:11px; line-height:1.6; }

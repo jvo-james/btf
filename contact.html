@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-language-title="title.contact">Contact | BORNTOFLEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="contact.css">
+</head>
+<body class="inner-page">
+  <header class="site-header header-solid" id="siteHeader">
+    <button class="mobile-menu icon-button" type="button" aria-label="Open navigation"><i class="fa-solid fa-bars-staggered"></i></button>
+    <a class="wordmark" href="index.html">BORN<span class="brand-to">TO</span>FLEX</a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="shop.html?category=new">New Arrivals</a><a href="shop.html">Clothing</a><a href="shop.html?category=shirts">Shirts</a><a href="shop.html?category=sweatshirts">Sweatshirts</a><a href="index.html#the-story">Our Story</a></nav>
+    <div class="header-tools"><label class="language-switch" aria-label="Choose language"><span>◎</span><select class="site-language" aria-label="Language"><option value="en">EN</option><option value="nl">NL</option></select></label><button class="icon-button search-open" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button><button class="icon-button cart-open bag-link" aria-label="Open shopping bag"><i class="fa-solid fa-bag-shopping"></i><span class="bag-count">0</span></button></div>
+  </header>
+  <main class="contact-main">
+    <div class="contact-hero"><p class="section-kicker" data-i18n="contact.kicker">WE ARE HERE TO HELP</p><h1 data-i18n="contact.title">Get in touch.</h1><p data-i18n="contact.intro">Questions about a piece, your order or delivery? Send us a message and our team will be happy to help.</p></div>
+    <div class="contact-layout">
+      <section class="contact-form-panel">
+        <form id="contactForm">
+          <label><span data-i18n="contact.name">Your name</span><input id="contactName" name="name" autocomplete="name" required maxlength="100"></label>
+          <label><span data-i18n="contact.email">Email address</span><input id="contactEmail" name="email" type="email" autocomplete="email" required maxlength="180"></label>
+          <label><span data-i18n="contact.subject">Subject</span><input id="contactSubject" name="subject" data-i18n-placeholder="contact.subjectPlaceholder" placeholder="What can we help you with?" maxlength="140"></label>
+          <label><span data-i18n="contact.message">Your message</span><textarea id="contactMessage" name="message" rows="6" required minlength="10" maxlength="5000" data-i18n-placeholder="contact.messagePlaceholder" placeholder="Write your message here…"></textarea></label>
+          <label class="honeypot" aria-hidden="true">Company website<input name="companyWebsite" tabindex="-1" autocomplete="off"></label>
+          <p class="contact-feedback" id="contactFeedback" role="status" aria-live="polite" hidden></p>
+          <button class="contact-submit" id="contactSubmit" type="submit" data-i18n="contact.send">SEND MESSAGE</button>
+        </form>
+      </section>
+      <aside class="contact-aside"><p class="section-kicker" data-i18n="contact.direct">Prefer a direct conversation?</p><a href="mailto:hello@borntoflex.com"><i class="fa-regular fa-envelope"></i><span><small data-i18n="contact.emailUs">Email us</small><strong>hello@borntoflex.com</strong></span></a><a href="tel:+233596819492"><i class="fa-solid fa-phone"></i><span><small data-i18n="contact.phone">Call customer care</small><strong>+233 59 681 9492</strong></span></a><div class="contact-hours"><p class="section-kicker">BORNTOFLEX</p><h2>We’re listening.</h2><p>For order updates, you can also use our <a href="track.html">order tracking page</a>.</p></div></aside>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a class="wordmark footer-wordmark" href="index.html">BORN<span class="brand-to">TO</span>FLEX</a><p>Born with a vision.<br>Built with confidence.</p><div class="social-links"><a href="https://www.instagram.com/borntoflexworld/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="https://www.tiktok.com/@borntoflexworld" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a></div></div><div class="footer-column"><h3>Customer Care</h3><a href="contact.html">Contact</a><a href="track.html">Track an order</a><a href="checkout.html">Delivery information</a></div><div class="footer-column"><h3>Explore</h3><a href="shop.html">Shop all</a><a href="shop.html?category=shirts">Shirts</a><a href="shop.html?category=sweatshirts">Sweatshirts</a></div><div class="footer-column"><h3>About</h3><a href="index.html#the-story">Our story</a></div></div><div class="footer-bottom"><span>© BORN<span class="brand-to">TO</span>FLEX 2026</span><span>Terms&nbsp;&nbsp; Privacy</span></div></footer>
+  <div class="site-overlay" id="siteOverlay"></div>
+  <aside class="site-drawer cart-drawer" id="cartDrawer" aria-hidden="true"><div class="drawer-header"><div><p class="section-kicker">BORN<span class="brand-to">TO</span>FLEX</p><h2>Your shopping bag</h2></div><button class="drawer-close icon-button" data-close-drawer aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="cart-items" id="cartItems"></div><div class="cart-footer"><div class="cart-subtotal"><span>Subtotal</span><strong id="cartSubtotal">€0.00</strong></div><a class="drawer-checkout" href="checkout.html">Continue to checkout</a></div></aside>
+  <aside class="site-drawer search-drawer" id="searchDrawer" aria-hidden="true"><div class="drawer-header"><div><p class="section-kicker">FIND YOUR PIECE</p><h2>Search BORN<span class="brand-to">TO</span>FLEX</h2></div><button class="drawer-close icon-button" data-close-drawer aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><form class="drawer-search" action="shop.html"><input name="q" type="search" placeholder="Search the collection"><button aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button></form></aside>
+  <nav class="mobile-drawer" id="mobileDrawer"><div class="mobile-drawer-top"><a class="wordmark" href="index.html">BORN<span class="brand-to">TO</span>FLEX</a><button class="drawer-close icon-button" data-close-drawer><i class="fa-solid fa-xmark"></i></button></div><a href="shop.html">All pieces</a><a href="shop.html?category=shirts">Shirts</a><a href="shop.html?category=sweatshirts">Sweatshirts</a><a href="track.html">Track an order</a><a href="contact.html">Contact</a></nav>
+  <script src="language.js"></script><script src="script.js"></script><script src="contact.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-language-title="title.confirmation">Order confirmation | BORNTOFLEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="confirmation.css">
+</head>
+<body class="inner-page">
+  <header class="site-header header-solid" id="siteHeader"><button class="mobile-menu icon-button" type="button" aria-label="Open navigation"><i class="fa-solid fa-bars-staggered"></i></button><a class="wordmark" href="index.html">BORN<span class="brand-to">TO</span>FLEX</a><nav class="main-nav" aria-label="Main navigation"><a href="shop.html?category=new">New Arrivals</a><a href="shop.html">Clothing</a><a href="shop.html?category=shirts">Shirts</a><a href="shop.html?category=sweatshirts">Sweatshirts</a><a href="index.html#the-story">Our Story</a></nav><div class="header-tools"><label class="language-switch" aria-label="Choose language"><span>◎</span><select class="site-language" aria-label="Language"><option value="en">EN</option><option value="nl">NL</option></select></label><button class="icon-button search-open" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button><button class="icon-button cart-open bag-link" aria-label="Open shopping bag"><i class="fa-solid fa-bag-shopping"></i><span class="bag-count">0</span></button></div></header>
+  <main class="confirmation-main">
+    <section class="confirmation-card" id="confirmationCard" aria-live="polite">
+      <div class="confirmation-spinner" id="confirmationSpinner"><span></span></div>
+      <p class="section-kicker" id="confirmationKicker" data-i18n="confirmation.checking">CONFIRMING YOUR PAYMENT</p>
+      <h1 id="confirmationTitle" data-i18n="confirmation.checkingTitle">Just a moment.</h1>
+      <p id="confirmationBody" data-i18n="confirmation.checkingBody">We are securely checking your payment with Paystack. Please do not close this page.</p>
+      <div id="confirmationDetails" class="confirmation-details" hidden></div>
+      <div class="confirmation-actions" id="confirmationActions" hidden><a id="confirmationTrack" class="confirmation-primary" href="track.html" data-i18n="confirmation.track">TRACK YOUR ORDER</a><a class="confirmation-secondary" href="shop.html" data-i18n="confirmation.shop">CONTINUE SHOPPING</a></div>
+      <button class="confirmation-retry" id="confirmationRetry" type="button" hidden data-i18n="confirmation.retry">CHECK PAYMENT AGAIN</button>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a class="wordmark footer-wordmark" href="index.html">BORN<span class="brand-to">TO</span>FLEX</a><p>Born with a vision.<br>Built with confidence.</p></div><div class="footer-column"><h3>Customer Care</h3><a href="contact.html">Contact</a><a href="track.html">Track an order</a></div><div class="footer-column"><h3>Explore</h3><a href="shop.html">Shop all</a></div><div class="footer-column"><h3>About</h3><a href="index.html#the-story">Our story</a></div></div><div class="footer-bottom"><span>© BORN<span class="brand-to">TO</span>FLEX 2026</span><span>Terms&nbsp;&nbsp; Privacy</span></div></footer>
+  <div class="site-overlay" id="siteOverlay"></div><aside class="site-drawer cart-drawer" id="cartDrawer" aria-hidden="true"><div class="drawer-header"><div><p class="section-kicker">BORN<span class="brand-to">TO</span>FLEX</p><h2>Your shopping bag</h2></div><button class="drawer-close icon-button" data-close-drawer aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="cart-items" id="cartItems"></div><div class="cart-footer"><div class="cart-subtotal"><span>Subtotal</span><strong id="cartSubtotal">€0.00</strong></div><a class="drawer-checkout" href="checkout.html">Continue to checkout</a></div></aside><aside class="site-drawer search-drawer" id="searchDrawer" aria-hidden="true"><div class="drawer-header"><div><p class="section-kicker">FIND YOUR PIECE</p><h2>Search BORN<span class="brand-to">TO</span>FLEX</h2></div><button class="drawer-close icon-button" data-close-drawer aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><form class="drawer-search" action="shop.html"><input name="q" type="search" placeholder="Search the collection"><button aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button></form></aside><nav class="mobile-drawer" id="mobileDrawer"><div class="mobile-drawer-top"><a class="wordmark" href="index.html">BORN<span class="brand-to">TO</span>FLEX</a><button class="drawer-close icon-button" data-close-drawer><i class="fa-solid fa-xmark"></i></button></div><a href="shop.html">All pieces</a><a href="track.html">Track an order</a><a href="contact.html">Contact</a></nav>
+  <script src="language.js"></script><script src="script.js"></script><script src="confirmation.js"></script>
+</body>
+</html>

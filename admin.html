@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+  <title>BORNTOFLEX · Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+  <section class="admin-login" id="adminLogin">
+    <div class="admin-login-brand">BORN<span>TO</span>FLEX</div>
+    <p class="admin-eyebrow">SECURE WORKSPACE</p>
+    <h1>Welcome back.</h1>
+    <p class="admin-login-copy">Sign in with your authorised BORNTOFLEX administrator account.</p>
+    <form id="adminLoginForm">
+      <label>Email address<input id="adminEmail" type="email" autocomplete="username" required></label>
+      <label>Password<input id="adminPassword" type="password" autocomplete="current-password" required></label>
+      <p class="admin-error" id="loginError" role="alert" hidden></p>
+      <button class="admin-primary" id="loginButton" type="submit">SIGN IN TO ADMIN</button>
+    </form>
+    <a class="admin-back-link" href="index.html">← Back to the storefront</a>
+  </section>
+
+  <div class="admin-app" id="adminApp" hidden>
+    <aside class="admin-sidebar">
+      <a class="admin-brand" href="index.html">BORN<span>TO</span>FLEX <small>ADMIN</small></a>
+      <div class="admin-nav-label">WORKSPACE</div>
+      <nav class="admin-nav" aria-label="Admin navigation">
+        <button class="active" data-section="dashboard"><span>◫</span> Overview</button>
+        <button data-section="orders"><span>▤</span> Orders <b id="navOrderCount">0</b></button>
+        <button data-section="transactions"><span>↔</span> Transactions</button>
+        <button data-section="products"><span>◇</span> Products & inventory</button>
+        <button data-section="messages"><span>✉</span> Customer messages <b id="navMessageCount">0</b></button>
+        <button data-section="subscribers"><span>◎</span> Newsletter subscribers</button>
+      </nav>
+      <div class="admin-sidebar-bottom"><a href="index.html" target="_blank" rel="noopener">View storefront ↗</a><button id="signOutButton">Sign out</button></div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar"><div><p class="admin-eyebrow">BORNTOFLEX MANAGEMENT</p><h1 id="sectionHeading">Overview</h1></div><div class="admin-user"><span class="admin-avatar" id="adminAvatar">A</span><span><strong id="adminUserName">Administrator</strong><small id="adminUserEmail"></small></span></div></header>
+      <div class="admin-global-error" id="adminGlobalError" role="alert" hidden></div>
+
+      <section class="admin-section active" id="section-dashboard">
+        <div class="admin-section-intro"><div><h2>Your business at a glance</h2><p>Sales performance and activity across the BORNTOFLEX store.</p></div><button class="admin-outline" id="refreshButton">↻ Refresh data</button></div>
+        <div class="metrics-grid" id="metricCards"></div>
+        <div class="dashboard-grid">
+          <article class="admin-panel sales-panel"><div class="panel-heading"><div><p class="admin-eyebrow">REVENUE</p><h3>Last 30 days</h3></div><span class="panel-unit">EUR · €</span></div><div class="sales-chart" id="salesChart"></div></article>
+          <article class="admin-panel country-panel"><div class="panel-heading"><div><p class="admin-eyebrow">CUSTOMER REACH</p><h3>Top countries</h3></div></div><div id="countryStats" class="country-stats"></div></article>
+        </div>
+        <article class="admin-panel"><div class="panel-heading"><div><p class="admin-eyebrow">LATEST ACTIVITY</p><h3>Recent orders</h3></div><button class="admin-text-button" data-go-section="orders">View all orders →</button></div><div class="table-wrap"><table class="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Country</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody id="recentOrdersBody"></tbody></table></div></article>
+      </section>
+
+      <section class="admin-section" id="section-orders">
+        <div class="admin-section-intro"><div><h2>Orders</h2><p>Every order, from checkout through delivery. Select an order to inspect its full record.</p></div><div class="admin-actions"><button class="admin-outline" id="exportOrdersButton">↓ Export CSV</button></div></div>
+        <div class="list-toolbar"><input id="orderSearch" type="search" placeholder="Search order, customer, email or country…"><select id="orderStatusFilter"><option value="">All statuses</option><option value="payment_pending">Payment pending</option><option value="preparing">Preparing</option><option value="ready">Ready</option><option value="dispatched">Dispatched</option><option value="delivered">Delivered</option><option value="on_hold">On hold</option><option value="cancelled">Cancelled</option></select><span id="orderListCount">0 orders</span></div>
+        <div class="bulk-toolbar"><label><input type="checkbox" id="selectAllOrders"> Select all visible</label><div><select id="bulkStatus"><option value="">Bulk update status…</option><option value="preparing">Preparing</option><option value="ready">Ready</option><option value="dispatched">Dispatched</option><option value="delivered">Delivered</option><option value="on_hold">On hold</option><option value="cancelled">Cancelled</option></select><button class="admin-primary small" id="bulkUpdateButton">Apply to selected</button></div></div>
+        <div class="admin-panel table-panel"><div class="table-wrap"><table class="admin-table"><thead><tr><th></th><th>Order number</th><th>Customer</th><th>Country</th><th>Items</th><th>Total (EUR)</th><th>Order status</th><th>Payment</th><th>Placed</th></tr></thead><tbody id="ordersBody"></tbody></table></div><div class="table-empty" id="ordersEmpty" hidden>No orders match this view.</div></div>
+      </section>
+
+      <section class="admin-section" id="section-transactions">
+        <div class="admin-section-intro"><div><h2>Transactions</h2><p>All Paystack payment records, including the original EUR order total and the GHS amount charged.</p></div><button class="admin-outline" id="exportTransactionsButton">↓ Export CSV</button></div>
+        <div class="list-toolbar"><input id="transactionSearch" type="search" placeholder="Search reference, order, name or country…"><span id="transactionCount">0 transactions</span></div>
+        <div class="admin-panel table-panel"><div class="table-wrap"><table class="admin-table"><thead><tr><th>Date</th><th>Order</th><th>Customer</th><th>Country</th><th>Order total (EUR)</th><th>Paid amount (GHS)</th><th>Method</th><th>Status</th><th>Reference</th></tr></thead><tbody id="transactionsBody"></tbody></table></div><div class="table-empty" id="transactionsEmpty" hidden>No transactions found.</div></div>
+      </section>
+
+      <section class="admin-section" id="section-products">
+        <div class="admin-section-intro"><div><h2>Products & inventory</h2><p>Manage your catalogue, price, product photography, availability and stock.</p></div><button class="admin-primary" id="addProductButton">＋ Add product</button></div>
+        <div class="inventory-summary" id="inventorySummary"></div>
+        <div class="admin-panel table-panel"><div class="table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Colour</th><th>Price (EUR)</th><th>Stock</th><th>Availability</th><th>Images</th><th></th></tr></thead><tbody id="productsBody"></tbody></table></div></div>
+      </section>
+
+      <section class="admin-section" id="section-messages">
+        <div class="admin-section-intro"><div><h2>Customer messages</h2><p>Website contact requests, with the customer's email ready for a reply.</p></div></div>
+        <div class="admin-panel message-list" id="messagesList"></div>
+      </section>
+
+      <section class="admin-section" id="section-subscribers">
+        <div class="admin-section-intro"><div><h2>Newsletter subscribers</h2><p>Customers who opted in to collection and release updates.</p></div><span class="admin-count-pill" id="subscriberCount">0 subscribers</span></div>
+        <div class="admin-panel table-panel"><div class="table-wrap"><table class="admin-table"><thead><tr><th>Email</th><th>Name</th><th>Status</th><th>Subscribed</th></tr></thead><tbody id="subscribersBody"></tbody></table></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="admin-drawer-backdrop" id="orderDrawerBackdrop"></div>
+  <aside class="admin-drawer" id="orderDrawer" aria-hidden="true"><div class="drawer-top"><div><p class="admin-eyebrow">ORDER DETAILS</p><h2 id="drawerOrderNumber">BTF-0000001</h2></div><button class="drawer-x" data-close-order aria-label="Close">×</button></div><div class="drawer-content" id="orderDrawerContent"></div><div class="drawer-footer" id="orderDrawerFooter"></div></aside>
+
+  <div class="admin-modal-backdrop" id="productModalBackdrop">
+    <section class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle"><div class="modal-head"><div><p class="admin-eyebrow">CATALOGUE MANAGEMENT</p><h2 id="productModalTitle">Add a product</h2></div><button class="drawer-x" id="closeProductModal" aria-label="Close">×</button></div>
+      <form id="productForm" class="product-form">
+        <input type="hidden" id="productId">
+        <div class="form-grid"><label>Product name<input id="productName" required maxlength="120"></label><label>Display name<input id="productShortName" maxlength="120"></label><label>Category<select id="productCategory"><option value="shirts">Shirts</option><option value="sweatshirts">Sweatshirts</option><option value="clothing">Clothing</option><option value="accessories">Accessories</option></select></label><label>Colour<input id="productColour" maxlength="40" placeholder="e.g. Black"></label><label>Price (EUR)<input id="productPrice" type="number" min="0.01" step="0.01" required></label><label>Stock quantity<input id="productStock" type="number" min="0" step="1" value="0"></label></div>
+        <label class="full-field">Description<textarea id="productDescription" rows="4" maxlength="5000"></textarea></label>
+        <label class="full-field">Sizes (comma separated)<input id="productSizes" placeholder="S, M, L, XL, XXL"></label>
+        <div class="product-checks"><label><input id="productTrackInventory" type="checkbox" checked> Track inventory</label><label><input id="productAvailable" type="checkbox" checked> Product is available</label></div>
+        <div class="upload-area"><div><strong>Product images</strong><p>Upload one or more product images to Cloudinary.</p></div><label class="upload-button">＋ Add pictures<input id="productImageFiles" type="file" accept="image/*" multiple></label></div>
+        <div id="productImageList" class="product-image-list"></div>
+        <p class="admin-error" id="productFormError" hidden></p><div class="modal-actions"><button type="button" class="admin-outline" id="cancelProductButton">Cancel</button><button type="submit" class="admin-primary" id="saveProductButton">Save product</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

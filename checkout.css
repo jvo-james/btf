@@ -314,3 +314,7 @@ a { color:inherit; text-decoration:none; }
   .phone-entry .country-picker-trigger > i { margin-left: 0; }
   .country-picker-delivery > .country-picker-trigger { min-height: 54px; }
 }
+
+.checkout-error { margin:14px 0 0; padding:13px 15px; background:#fff1ef; border:1px solid #e7c6c1; color:#9a2f26; font-size:12px; line-height:1.6; }
+.checkout-error[hidden] { display:none; }
+.pay-button:disabled { opacity:.65; cursor:wait; }

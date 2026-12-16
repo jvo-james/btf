@@ -1,0 +1,22 @@
+.confirmation-main { min-height:70vh; display:grid; place-items:center; padding:130px 20px 90px; background:#fbfaf8; }
+.confirmation-card { width:min(650px,100%); padding:52px 48px; text-align:center; background:#fff; border:1px solid var(--line); }
+.confirmation-spinner { width:40px; height:40px; margin:0 auto 22px; border:2px solid #e6e2dc; border-top-color:var(--navy); border-radius:50%; animation:btf-spin .8s linear infinite; }
+.confirmation-spinner span { display:none; }
+.confirmation-spinner.done { border:0; animation:none; }
+.confirmation-spinner.done:after { content:"✓"; display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:#e8f3e9; color:#2c7040; font-size:23px; }
+.confirmation-spinner.failed { border:0; animation:none; }
+.confirmation-spinner.failed:after { content:"!"; display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:#fff0ed; color:#a52e23; font-size:23px; }
+.confirmation-card h1 { margin:0 0 13px; font:400 clamp(34px,4.5vw,47px)/1.12 var(--serif); }
+.confirmation-card>p:not(.section-kicker) { max-width:470px; margin:0 auto; color:#77736d; font-size:13px; line-height:1.8; }
+.confirmation-details { max-width:420px; margin:28px auto 0; padding:19px; background:#f6f4f0; text-align:left; }
+.confirmation-details>div { display:flex; justify-content:space-between; gap:15px; padding:8px 0; border-bottom:1px solid #e7e2da; font-size:11px; }
+.confirmation-details>div:last-child { border:0; }
+.confirmation-details span { color:#777; }
+.confirmation-details strong { color:var(--navy); text-align:right; }
+.confirmation-actions { display:flex; flex-direction:column; gap:13px; max-width:300px; margin:28px auto 0; }
+.confirmation-primary,.confirmation-secondary { display:grid; place-items:center; min-height:50px; font-size:10px; font-weight:900; letter-spacing:.12em; }
+.confirmation-primary { background:var(--navy); color:#fff; }
+.confirmation-secondary { color:var(--navy); border:1px solid var(--navy); }
+.confirmation-retry { margin-top:22px; padding:13px 17px; border:1px solid var(--navy); color:var(--navy); background:#fff; font-size:10px; font-weight:900; letter-spacing:.1em; cursor:pointer; }
+@keyframes btf-spin { to { transform:rotate(360deg); } }
+@media(max-width:520px){.confirmation-card{padding:38px 23px}}

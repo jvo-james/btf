@@ -1,6 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const t = key => window.BTFI18n?.t(key) || key;
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const countries = (window.BTF_COUNTRIES || []).filter(country => country.code && country.name);
   const ghanaRegions = ['Ahafo','Ashanti','Bono','Bono East','Central','Eastern','Greater Accra','North East','Northern','Oti','Savannah','Upper East','Upper West','Volta','Western','Western North'];
   const usStates = ['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'];
@@ -40,7 +41,36 @@
   });
   try { localStorage.setItem('btf-bag', JSON.stringify(bag)); } catch (_) {}
 
-  const itemSubtotal = bag.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
+  let itemSubtotal = bag.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
+  let catalogueSyncReady = false;
+
+  // Refresh cart names, images and EUR prices from the server catalogue so a
+  // price or availability change made in admin is reflected before checkout.
+  fetch('/.netlify/functions/catalog', { headers: { Accept: 'application/json' } })
+    .then(response => response.ok ? response.json() : Promise.reject(new Error('Catalogue unavailable')))
+    .then(data => {
+      const catalogue = new Map((data.products || []).map(product => [product.id, product]));
+      bag = bag.map(item => {
+        let id = item.productId;
+        if (!id) {
+          const colour = String(item.colour || 'white').toLowerCase();
+          id = /sweatshirt/i.test(item.name || '') ? `statement-sweatshirt-${colour}` : `signature-shirt-${colour}`;
+        }
+        const product = catalogue.get(id);
+        if (!product) return { ...item, unavailable: true };
+        return {
+          ...item, productId: product.id, name: product.name, colour: product.colour,
+          price: Number(product.priceEur), image: product.images?.[0] || item.image,
+          images: product.images || item.images || [], unavailable: product.available === false
+        };
+      });
+      itemSubtotal = bag.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
+      try { localStorage.setItem('btf-bag', JSON.stringify(bag)); } catch (_) {}
+      catalogueSyncReady = true;
+      renderSummaryItems();
+      renderTotals();
+    })
+    .catch(() => { catalogueSyncReady = true; });
   const processingFee = amount => Math.round(amount * 0.0295 * 100) / 100;
   const money = value => {
     const locale = language() === 'nl' ? 'nl-NL' : 'en-IE';
@@ -63,7 +93,7 @@
           const qty = Math.max(1, Number(item.qty || 1));
           const image = item.image || `images/shirt-${String(item.colour || 'black').toLowerCase()}-front.jpeg`;
           const details = [colourLabel(item.colour), item.size ? `${t('product.size')} ${item.size}` : ''].filter(Boolean).join(' · ');
-          return `<div class="summary-item"><img src="${image}" alt=""><div><h3>${productLabel(item)}</h3><p>${details}</p><p>${t('checkout.quantity')}: ${qty}</p></div><strong>${money(Number(item.price || 0) * qty)}</strong></div>`;
+          return `<div class="summary-item"><img src="${escapeHtml(image)}" alt=""><div><h3>${escapeHtml(productLabel(item))}</h3><p>${escapeHtml(details)}</p><p>${t('checkout.quantity')}: ${qty}</p></div><strong>${money(Number(item.price || 0) * qty)}</strong></div>`;
         }).join('');
     $('summaryItems').innerHTML = markup;
     $('summaryItemsMobile').innerHTML = markup;
@@ -218,12 +248,23 @@
   refreshLocalizedCheckout();
   window.addEventListener('btf:languagechange', refreshLocalizedCheckout);
 
-  const modal = $('checkoutModal');
-  $('checkoutForm').addEventListener('submit', event => {
+  const submitButton = $('checkoutForm').querySelector('button[type="submit"]');
+  const checkoutError = $('checkoutError');
+  $('checkoutForm').addEventListener('submit', async event => {
     event.preventDefault();
     if (!bag.length) { alert(t('checkout.emptyAlert')); return; }
+    if (!catalogueSyncReady) {
+      if (checkoutError) { checkoutError.textContent = language() === 'nl' ? 'We werken de actuele prijzen bij. Probeer het zo opnieuw.' : 'We are refreshing the latest prices. Please try again in a moment.'; checkoutError.hidden = false; }
+      return;
+    }
+    if (bag.some(item => item.unavailable)) {
+      if (checkoutError) {
+        checkoutError.textContent = language() === 'nl' ? 'Een of meer artikelen in je winkelmand zijn niet meer beschikbaar. Verwijder ze voordat je verdergaat.' : 'One or more items in your bag are no longer available. Please remove them before continuing.';
+        checkoutError.hidden = false;
+      }
+      return;
+    }
     if (!$('checkoutForm').reportValidity()) return;
-
     const phoneCountry = countryByCode(phoneCountryCode);
     const deliveryCountry = countryByCode(deliveryCountryCode);
     const rawPhone = $('phone').value.trim();
@@ -246,29 +287,29 @@
       postalCode: $('postalCode')?.value.trim() || '',
       note: $('note').value.trim()
     };
-    const fee = processingFee(itemSubtotal);
-    const order = {
-      customer,
-      items: bag,
-      currency: 'EUR',
-      subtotalEur: itemSubtotal,
-      delivery: t('checkout.deliveryEstimate'),
-      processingFeeEur: fee,
-      totalBeforeDeliveryEur: itemSubtotal + fee
-    };
-    try { localStorage.setItem('btf-pending-order', JSON.stringify(order)); }
-    catch (_) { alert(t('checkout.saveError')); return; }
-    modal.classList.add('open');
-    modal.setAttribute('aria-hidden','false');
+    if (checkoutError) { checkoutError.hidden = true; checkoutError.textContent = ''; }
+    submitButton.disabled = true;
+    submitButton.dataset.originalText = submitButton.textContent;
+    submitButton.textContent = language() === 'nl' ? 'BETALING WORDT GESTART…' : 'STARTING SECURE PAYMENT…';
+    try {
+      const response = await fetch('/.netlify/functions/create-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ customer, items: bag })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.authorizationUrl) throw new Error(result.error || 'We could not start your payment. Please try again.');
+      try {
+        sessionStorage.setItem('btf-pending-payment', JSON.stringify({ reference: result.reference, orderNumber: result.orderNumber }));
+      } catch (_) {}
+      location.assign(result.authorizationUrl);
+    } catch (error) {
+      if (checkoutError) {
+        checkoutError.textContent = error.message || 'Payment could not be started. Please try again.';
+        checkoutError.hidden = false;
+      } else alert(error.message || 'Payment could not be started.');
+      submitButton.disabled = false;
+      submitButton.textContent = submitButton.dataset.originalText || t('checkout.pay');
+    }
   });
-
-  const returnToShop = () => {
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden','true');
-    location.href = 'shop.html';
-  };
-  $('modalClose').addEventListener('click', returnToShop);
-  $('modalOkay').addEventListener('click', returnToShop);
-  modal.addEventListener('click', event => { if (event.target === modal) returnToShop(); });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && modal.classList.contains('open')) returnToShop(); });
 })();

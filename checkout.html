@@ -92,7 +92,8 @@
         </aside>
 
         <button class="pay-button" type="submit"><span data-i18n="checkout.pay">CONTINUE TO PAYMENT</span> <i class="fa-solid fa-arrow-right"></i></button>
-        <p class="checkout-note" data-i18n="checkout.confirm">Your order summary will be confirmed before payment.</p>
+        <p class="checkout-error" id="checkoutError" role="alert" hidden></p>
+        <p class="checkout-note" data-i18n="checkout.confirm">You will be redirected to Paystack to complete your secure payment. International card payments are processed in GHS and your card provider may convert the amount to your card currency.</p>
       </form>
     </section>
 
@@ -116,16 +117,6 @@
     <a href="https://www.instagram.com/borntoflexworld/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
     <a href="https://www.tiktok.com/@borntoflexworld" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
   </footer>
-
-  <div class="checkout-modal" id="checkoutModal" aria-hidden="true">
-    <div class="checkout-modal-card">
-      <button id="modalClose" class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-      <p class="section-kicker">BORN<span class="brand-to">TO</span>FLEX</p>
-      <h2 data-i18n="checkout.saved">Order details saved.</h2>
-      <p data-i18n="checkout.notLive">Paystack has not yet been connected to a live merchant account. Add the merchant's public key and a secure payment endpoint to accept payments.</p>
-      <button id="modalOkay" data-i18n="checkout.return">Return to shop</button>
-    </div>
-  </div>
 
   <script src="country-data.js"></script>
   <script src="language.js"></script>

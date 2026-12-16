@@ -3,6 +3,7 @@
   const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
   const currentLanguage = () => window.BTFI18n?.getLanguage() || 'en';
   const t = key => window.BTFI18n?.t(key) || key;
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const money = value => {
     const locale = currentLanguage() === 'nl' ? 'nl-NL' : 'en-IE';
     const formatted = Number(value || 0).toLocaleString(locale, {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -89,11 +90,11 @@
         const img = item.image || `images/shirt-${String(item.colour || "black").toLowerCase()}-front.jpeg`;
         const colour = String(item.colour || '').toLowerCase();
         const localizedColour = colour === 'white' ? t('shop.white') : colour === 'black' ? t('shop.black') : colour === 'cream' ? t('shop.cream') : item.colour;
-        const productName = /sweatshirt/i.test(item.name || '') ? t('product.sweatshirtTitle') : t('product.shirtTitle');
+        const productName = /sweatshirt/i.test(item.name || '') ? t('product.sweatshirtTitle') : /shirt/i.test(item.name || '') ? t('product.shirtTitle') : item.name;
         const details = [localizedColour, item.size ? `${t('product.size')} ${item.size}` : ""].filter(Boolean).join(" · ");
-        return `<article class="cart-line" data-key="${item.key}">
-          <img src="${img}" alt="">
-          <div><h3>${productName}</h3><p>${details}</p>
+        return `<article class="cart-line" data-key="${escapeHtml(item.key)}">
+          <img src="${escapeHtml(img)}" alt="">
+          <div><h3>${escapeHtml(productName)}</h3><p>${escapeHtml(details)}</p>${item.unavailable ? `<small class="cart-unavailable">${escapeHtml(t('product.outOfStock'))}</small>` : ''}
             <div class="cart-line-controls"><button type="button" data-qty="-1" aria-label="Decrease quantity">−</button><span>${item.qty}</span><button type="button" data-qty="1" aria-label="Increase quantity">+</button><button type="button" class="cart-remove" data-remove>${t('drawer.remove')}</button></div>
           </div>
           <strong class="cart-line-price">${money(item.price * item.qty)}</strong>
@@ -165,6 +166,27 @@
     closeDrawers
   };
 
+  // Keep saved cart pricing aligned with the current server catalogue, including
+  // price changes made from the admin dashboard.
+  fetch('/.netlify/functions/catalog', { headers:{Accept:'application/json'} })
+    .then(response => response.ok ? response.json() : Promise.reject(new Error('Catalogue unavailable')))
+    .then(data => {
+      const products = new Map((data.products || []).map(product => [product.id, product]));
+      const refreshed = getBag().map(item => {
+        let productId = item.productId;
+        if (!productId) {
+          const colour = String(item.colour || 'white').toLowerCase();
+          productId = /sweatshirt/i.test(item.name || '') ? `statement-sweatshirt-${colour}` : `signature-shirt-${colour}`;
+        }
+        const product = products.get(productId);
+        if (!product) return {...item, unavailable:true};
+        return {...item, productId, name:product.name, colour:product.colour, price:Number(product.priceEur), image:product.images?.[0] || item.image, images:product.images || item.images || [], unavailable:product.available === false};
+      });
+      if (JSON.stringify(refreshed) !== JSON.stringify(getBag())) saveBag(refreshed);
+      else renderBag();
+    })
+    .catch(() => {});
+
   const jvoModal = $("#jvoModal");
   $$("[data-jvo-open]").forEach(link => link.addEventListener("click", event => {
     event.preventDefault();
@@ -182,12 +204,26 @@
     }
   });
 
-  $(".newsletter-form")?.addEventListener("submit", event => {
+  $(".newsletter-form")?.addEventListener("submit", async event => {
     event.preventDefault();
     const email = $("#newsletterEmail")?.value.trim();
-    if (email) {
-      alert(t('newsletter.success'));
+    if (!email) return;
+    const button = event.target.querySelector('button[type="submit"]');
+    const original = button?.textContent || "Subscribe";
+    if (button) { button.disabled = true; button.textContent = currentLanguage() === "nl" ? "EVEN…" : "PLEASE WAIT…"; }
+    try {
+      const response = await fetch("/.netlify/functions/subscribe", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Subscription could not be completed.");
+      alert(t("newsletter.success"));
       event.target.reset();
+    } catch (error) {
+      alert(error.message || (currentLanguage() === "nl" ? "Aanmelden is niet gelukt. Probeer het opnieuw." : "We could not subscribe you. Please try again."));
+    } finally {
+      if (button) { button.disabled = false; button.textContent = original; }
     }
   });
 
