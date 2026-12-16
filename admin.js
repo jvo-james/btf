@@ -372,7 +372,12 @@
           const token = await user.getIdToken();
           const response = await fetch("/.netlify/functions/admin-api", { method:"POST", headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`}, body:JSON.stringify({action:"overview"}) });
           const result = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(result.error || "This account is not authorised for administration.");
+          if (!response.ok) {
+            const detail = result.error || "This account is not authorised for administration.";
+            throw new Error(response.status >= 500
+              ? `Firebase sign-in succeeded, but the secure admin connection failed: ${detail}`
+              : detail);
+          }
           state.user = user;
           showApplication(user);
           state.orders = result.orders || []; state.transactions = result.transactions || []; state.products = (result.products || []).filter(p => !p.archived); state.messages = result.messages || []; state.subscribers = result.subscribers || []; state.analytics = result.analytics || {};
@@ -391,7 +396,12 @@
       if (!state.auth) throw new Error("Firebase Authentication is not ready. Check your Netlify configuration.");
       await state.auth.signInWithEmailAndPassword($("#adminEmail").value.trim(), $("#adminPassword").value);
     } catch (error) {
-      const message = error.code === "auth/invalid-credential" ? "Email or password is incorrect." : error.message || "Could not sign in.";
+      console.error("BORNTOFLEX admin sign-in failed:", error);
+      const message = error.code === "auth/invalid-credential"
+        ? "Email or password is incorrect."
+        : error.code === "auth/api-key-not-valid"
+          ? "Firebase rejected the web API key. Check FIREBASE_API_KEY in Netlify against Project settings → General → Your apps, then redeploy."
+          : error.message || "Could not sign in.";
       setLoginError(message);
     } finally { button.disabled = false; button.textContent = "SIGN IN TO ADMIN"; }
   });
