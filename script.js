@@ -1,10 +1,37 @@
 (() => {
   const $ = (selector, root=document) => root.querySelector(selector);
   const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
-  const money = value => `GH₵${Number(value).toFixed(2)}`;
+  const currentLanguage = () => window.BTFI18n?.getLanguage() || 'en';
+  const t = key => window.BTFI18n?.t(key) || key;
+  const money = value => {
+    const locale = currentLanguage() === 'nl' ? 'nl-NL' : 'en-IE';
+    const formatted = Number(value || 0).toLocaleString(locale, {minimumFractionDigits:2, maximumFractionDigits:2});
+    return `€${formatted}`;
+  };
+  const normalizeCartItem = item => {
+    const name = String(item?.name || '');
+    const oldPrice = Number(item?.price);
+    const storedEuroPrice = Number(item?.euroPrice);
+    let price = Number.isFinite(storedEuroPrice) && storedEuroPrice > 0 ? storedEuroPrice : oldPrice;
+
+    // Migrate existing carts that were saved before EUR became the store currency.
+    if (price === 350 || oldPrice === 350) price = 40;
+    if (price === 700 || oldPrice === 700) price = 55;
+    if (!Number.isFinite(price) || price <= 0) price = /sweatshirt/i.test(name) ? 55 : 40;
+
+    const normalized = {...item, price};
+    delete normalized.euroPrice;
+    return normalized;
+  };
   const getBag = () => {
-    try { return JSON.parse(localStorage.getItem("btf-bag") || "[]"); }
+    let stored;
+    try { stored = JSON.parse(localStorage.getItem("btf-bag") || "[]"); }
     catch (_) { return []; }
+    const bag = Array.isArray(stored) ? stored.map(normalizeCartItem) : [];
+    try {
+      if (JSON.stringify(stored) !== JSON.stringify(bag)) localStorage.setItem("btf-bag", JSON.stringify(bag));
+    } catch (_) {}
+    return bag;
   };
   const saveBag = bag => {
     localStorage.setItem("btf-bag", JSON.stringify(bag));
@@ -56,15 +83,18 @@
     const container = $("#cartItems");
     if (!container) return;
     if (!bag.length) {
-      container.innerHTML = `<div class="empty-cart"><i class="fa-solid fa-bag-shopping"></i>Your bag is currently empty.<br><a class="underlined-link" href="shop.html">Explore the collection</a></div>`;
+      container.innerHTML = `<div class="empty-cart"><i class="fa-solid fa-bag-shopping"></i>${t('drawer.empty')}<br><a class="underlined-link" href="shop.html">${t('drawer.explore')}</a></div>`;
     } else {
       container.innerHTML = bag.map(item => {
-        const img = item.image || `images/shirt-${item.colour || "black"}-front.jpeg`;
-        const details = [item.colour, item.size ? `Size ${item.size}` : ""].filter(Boolean).join(" · ");
+        const img = item.image || `images/shirt-${String(item.colour || "black").toLowerCase()}-front.jpeg`;
+        const colour = String(item.colour || '').toLowerCase();
+        const localizedColour = colour === 'white' ? t('shop.white') : colour === 'black' ? t('shop.black') : colour === 'cream' ? t('shop.cream') : item.colour;
+        const productName = /sweatshirt/i.test(item.name || '') ? t('product.sweatshirtTitle') : t('product.shirtTitle');
+        const details = [localizedColour, item.size ? `${t('product.size')} ${item.size}` : ""].filter(Boolean).join(" · ");
         return `<article class="cart-line" data-key="${item.key}">
           <img src="${img}" alt="">
-          <div><h3>${item.name}</h3><p>${details}</p>
-            <div class="cart-line-controls"><button type="button" data-qty="-1" aria-label="Decrease quantity">−</button><span>${item.qty}</span><button type="button" data-qty="1" aria-label="Increase quantity">+</button><button type="button" class="cart-remove" data-remove>Remove</button></div>
+          <div><h3>${productName}</h3><p>${details}</p>
+            <div class="cart-line-controls"><button type="button" data-qty="-1" aria-label="Decrease quantity">−</button><span>${item.qty}</span><button type="button" data-qty="1" aria-label="Increase quantity">+</button><button type="button" class="cart-remove" data-remove>${t('drawer.remove')}</button></div>
           </div>
           <strong class="cart-line-price">${money(item.price * item.qty)}</strong>
         </article>`;
@@ -75,6 +105,7 @@
     if (subtotalEl) subtotalEl.textContent = money(subtotal);
   }
   renderBag();
+  window.addEventListener('btf:languagechange', renderBag);
 
   $$(".cart-open").forEach(button => button.addEventListener("click", () => {
     renderBag();
@@ -122,9 +153,10 @@
     saveBag,
     addToBag(item) {
       const bag = getBag();
-      const existing = bag.find(product => product.key === item.key);
-      if (existing) existing.qty += item.qty;
-      else bag.push(item);
+      const normalizedItem = normalizeCartItem(item);
+      const existing = bag.find(product => product.key === normalizedItem.key);
+      if (existing) existing.qty += normalizedItem.qty;
+      else bag.push(normalizedItem);
       saveBag(bag);
       renderBag();
       openDrawer(cartDrawer);
@@ -154,40 +186,9 @@
     event.preventDefault();
     const email = $("#newsletterEmail")?.value.trim();
     if (email) {
-      alert("Thank you. You are on the BORNTOFLEX mailing list.");
+      alert(t('newsletter.success'));
       event.target.reset();
     }
   });
 
-  // Persistent English / Dutch storefront language selector.
-  const translations = {
-    "New Arrivals":"Nieuw binnen","Clothing":"Kleding","Shirts":"Shirts","Sweatshirts":"Sweatshirts","Our Story":"Ons verhaal",
-    "Shop the collection":"Bekijk de collectie","Shop all":"Alles bekijken","Customer Care":"Klantenservice","Explore":"Ontdek",
-    "About":"Over ons","Contact":"Contact","Delivery information":"Bezorginformatie","Returns":"Retourneren",
-    "Signature Shirt":"Signature T-shirt","Statement Sweatshirt":"Statement-sweatshirt","White":"Wit","Black":"Zwart",
-    "Checkout":"Afrekenen","Enter your details for delivery.":"Vul je gegevens in voor bezorging.",
-    "Contact details":"Contactgegevens","Delivery address":"Bezorgadres","Email address":"E-mailadres","Phone number":"Telefoonnummer",
-    "First name":"Voornaam","Last name":"Achternaam","Street address":"Straat en huisnummer","City":"Plaats","Region":"Regio",
-    "Delivery":"Bezorging","Order summary":"Besteloverzicht","Back to shopping":"Terug naar de winkel",
-    "CONTINUE TO PAYMENT":"DOORGAAN NAAR BETALEN","Your shopping bag":"Je winkelmandje","Continue shopping":"Verder winkelen"
-  };
-  const languageControls = [...document.querySelectorAll(".site-language")];
-  const applyLanguage = language => {
-    document.documentElement.lang = language;
-    document.querySelectorAll("nav a, .footer-column h3, .footer-column a, .product-name, .product-colour, .checkout-section h2, .checkout-section label, .checkout-heading>p:last-child, .checkout-heading h1, .order-summary h2, .pay-button").forEach(el => {
-      if (!el.dataset.originalText) el.dataset.originalText = el.textContent.trim();
-      const original = el.dataset.originalText;
-      const translated = translations[original];
-      if (translated) {
-        const textNode = [...el.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
-        if (textNode) textNode.textContent = textNode.textContent.replace(original, translated);
-        else if (el.children.length === 0) el.textContent = translated;
-      }
-    });
-    languageControls.forEach(control => control.value = language);
-    localStorage.setItem("btf-language", language);
-  };
-  const savedLanguage = localStorage.getItem("btf-language") || "en";
-  languageControls.forEach(control => control.addEventListener("change", () => applyLanguage(control.value)));
-  if (savedLanguage === "nl") applyLanguage("nl");
 })();
