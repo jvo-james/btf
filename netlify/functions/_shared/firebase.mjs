@@ -1,14 +1,20 @@
-import admin from "firebase-admin";
-
-let app;
+import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 
 const serviceAccountFromEnv = () => {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   let serviceAccount = null;
-  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+
+  if (raw) {
     try {
-      serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+      const parsed = JSON.parse(raw);
+      // Also tolerate a JSON string that was accidentally JSON-encoded twice.
+      serviceAccount = typeof parsed === "string" ? JSON.parse(parsed) : parsed;
     } catch {
-      throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON. Paste the complete, unmodified Firebase Admin service-account JSON file into the Netlify variable, without surrounding quotes.");
+      throw new Error(
+        "FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON. Paste the complete, unmodified Firebase Admin service-account JSON file into Netlify, without surrounding quotes."
+      );
     }
   } else {
     const projectId = process.env.FIREBASE_PROJECT_ID;
@@ -23,63 +29,111 @@ const serviceAccountFromEnv = () => {
     }
   }
 
-  if (!serviceAccount || typeof serviceAccount !== "object" || Array.isArray(serviceAccount)) return null;
+  if (!serviceAccount || typeof serviceAccount !== "object" || Array.isArray(serviceAccount)) {
+    return null;
+  }
 
-  // Netlify environment variables can preserve escaped newlines. The Admin SDK
-  // needs the actual PEM line breaks in the private key.
+  // Netlify may preserve escaped newlines when the JSON is pasted as an env var.
   if (typeof serviceAccount.private_key === "string") {
     serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, "\n");
   }
 
+  const projectId = serviceAccount.project_id || process.env.FIREBASE_PROJECT_ID;
   const missing = [
-    ["project_id", serviceAccount.project_id || process.env.FIREBASE_PROJECT_ID],
+    ["project_id", projectId],
     ["client_email", serviceAccount.client_email],
     ["private_key", serviceAccount.private_key]
   ].filter(([, value]) => typeof value !== "string" || !value.trim()).map(([name]) => name);
 
   if (missing.length) {
-    throw new Error(`Firebase Admin service-account credentials are incomplete. The JSON is missing: ${missing.join(", ")}. In Netlify, FIREBASE_SERVICE_ACCOUNT_JSON must contain the entire JSON key downloaded from Firebase Console → Project settings → Service accounts → Generate new private key. Do not use the web-app firebaseConfig object.`);
+    throw new Error(
+      `Firebase Admin service-account credentials are incomplete. Missing: ${missing.join(", ")}. FIREBASE_SERVICE_ACCOUNT_JSON must contain the entire JSON key downloaded from Firebase Console → Project settings → Service accounts → Generate new private key.`
+    );
   }
 
-  return {
-    ...serviceAccount,
-    project_id: serviceAccount.project_id || process.env.FIREBASE_PROJECT_ID
-  };
+  const configuredProjectId = process.env.FIREBASE_PROJECT_ID;
+  if (configuredProjectId && projectId !== configuredProjectId) {
+    throw new Error(
+      `Firebase project mismatch: FIREBASE_PROJECT_ID is "${configuredProjectId}", but the service account belongs to "${projectId}". Use credentials from the same Firebase project.`
+    );
+  }
+
+  return { ...serviceAccount, project_id: projectId };
 };
 
+// Compatibility facade: existing function handlers use admin.firestore.FieldValue
+// and admin.firestore.Timestamp. Keep that interface while using the modular SDK.
+const adminCompat = Object.freeze({
+  firestore: Object.freeze({ FieldValue, Timestamp })
+});
+
 export function firebaseAdmin({ optional = false } = {}) {
-  if (app) return { admin, db: admin.firestore(), auth: admin.auth() };
   const serviceAccount = serviceAccountFromEnv();
   if (!serviceAccount) {
     if (optional) return null;
-    throw new Error("Firebase Admin is not configured. Add FIREBASE_SERVICE_ACCOUNT_JSON to Netlify environment variables.");
+    throw new Error(
+      "Firebase Admin is not configured. Add FIREBASE_SERVICE_ACCOUNT_JSON to Netlify environment variables."
+    );
   }
+
   try {
-    app = admin.apps.length ? admin.app() : admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount),
+    const existingDefaultApp = getApps().find(firebaseApp => firebaseApp.name === "[DEFAULT]");
+    const app = existingDefaultApp || initializeApp({
+      credential: cert(serviceAccount),
       projectId: serviceAccount.project_id || process.env.FIREBASE_PROJECT_ID
     });
+
+    return {
+      admin: adminCompat,
+      db: getFirestore(app),
+      auth: getAuth(app)
+    };
   } catch (error) {
-    console.error("Firebase Admin initialization failed:", error?.message || error);
-    throw new Error("Firebase Admin could not initialize. Recheck FIREBASE_SERVICE_ACCOUNT_JSON in Netlify: it must be the complete service-account JSON for the same Firebase project as FIREBASE_PROJECT_ID.");
+    // Log the underlying SDK error for Netlify diagnostics, without logging secrets.
+    console.error("Firebase Admin initialization failed:", {
+      name: error?.name || "Error",
+      code: error?.code || null,
+      message: error?.message || String(error),
+      cause: error?.cause?.message || null
+    });
+    throw new Error(
+      `Firebase Admin could not initialize: ${error?.message || "unknown SDK error"}. Check the service-account credentials and ensure they belong to FIREBASE_PROJECT_ID.`
+    );
   }
-  return { admin, db: admin.firestore(), auth: admin.auth() };
 }
 
 export async function requireAdmin(event) {
   const authorization = event.headers?.authorization || event.headers?.Authorization || "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-  if (!token) throw Object.assign(new Error("Please sign in to the admin dashboard."), { statusCode: 401 });
+  if (!token) {
+    throw Object.assign(new Error("Please sign in to the admin dashboard."), { statusCode: 401 });
+  }
+
   const services = firebaseAdmin();
   let decoded;
-  try { decoded = await services.auth.verifyIdToken(token); }
-  catch { throw Object.assign(new Error("Your admin session has expired. Please sign in again."), { statusCode: 401 }); }
-  const allowed = (process.env.ADMIN_EMAILS || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
-  const email = String(decoded.email || "").toLowerCase();
-  if (!decoded.email_verified || !allowed.includes(email)) {
-    throw Object.assign(new Error("This account is not authorised for BORNTOFLEX administration."), { statusCode: 403 });
+  try {
+    decoded = await services.auth.verifyIdToken(token);
+  } catch {
+    throw Object.assign(new Error("Your admin session has expired. Please sign in again."), { statusCode: 401 });
   }
-  return { ...services, user: { uid: decoded.uid, email: decoded.email, name: decoded.name || "" } };
+
+  const allowed = (process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map(value => value.trim().toLowerCase())
+    .filter(Boolean);
+  const email = String(decoded.email || "").toLowerCase();
+
+  if (!decoded.email_verified || !allowed.includes(email)) {
+    throw Object.assign(
+      new Error("This account is not authorised for BORNTOFLEX administration."),
+      { statusCode: 403 }
+    );
+  }
+
+  return {
+    ...services,
+    user: { uid: decoded.uid, email: decoded.email, name: decoded.name || "" }
+  };
 }
 
 export async function listCatalog(db) {
@@ -87,8 +141,12 @@ export async function listCatalog(db) {
   const saved = new Map(snapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() }]));
   const defaults = (await import("./catalog.mjs")).DEFAULT_PRODUCTS;
   return [
-    ...defaults.map(p => saved.has(p.id) ? { ...p, ...saved.get(p.id), id: p.id } : p),
-    ...snapshot.docs.filter(doc => !defaults.some(p => p.id === doc.id)).map(doc => ({ id: doc.id, ...doc.data() }))
+    ...defaults.map(product => saved.has(product.id)
+      ? { ...product, ...saved.get(product.id), id: product.id }
+      : product),
+    ...snapshot.docs
+      .filter(doc => !defaults.some(product => product.id === doc.id))
+      .map(doc => ({ id: doc.id, ...doc.data() }))
   ];
 }
 
@@ -98,8 +156,11 @@ export async function ensureDefaultProducts(db, adminSdk) {
   let writes = 0;
   for (const product of refs) {
     const ref = db.collection("products").doc(product.id);
-    const snap = await ref.get();
-    if (!snap.exists) { batch.set(ref, product); writes += 1; }
+    const snapshot = await ref.get();
+    if (!snapshot.exists) {
+      batch.set(ref, product);
+      writes += 1;
+    }
   }
   if (writes) await batch.commit();
 }
