@@ -3,15 +3,48 @@ import admin from "firebase-admin";
 let app;
 
 const serviceAccountFromEnv = () => {
+  let serviceAccount = null;
   if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
-    try { return JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON); }
-    catch { throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON."); }
+    try {
+      serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+    } catch {
+      throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON. Paste the complete, unmodified Firebase Admin service-account JSON file into the Netlify variable, without surrounding quotes.");
+    }
+  } else {
+    const projectId = process.env.FIREBASE_PROJECT_ID;
+    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+    const privateKey = process.env.FIREBASE_PRIVATE_KEY;
+    if (projectId || clientEmail || privateKey) {
+      serviceAccount = {
+        project_id: projectId,
+        client_email: clientEmail,
+        private_key: privateKey
+      };
+    }
   }
-  const projectId = process.env.FIREBASE_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
-  if (!projectId || !clientEmail || !privateKey) return null;
-  return { project_id: projectId, client_email: clientEmail, private_key: privateKey };
+
+  if (!serviceAccount || typeof serviceAccount !== "object" || Array.isArray(serviceAccount)) return null;
+
+  // Netlify environment variables can preserve escaped newlines. The Admin SDK
+  // needs the actual PEM line breaks in the private key.
+  if (typeof serviceAccount.private_key === "string") {
+    serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, "\n");
+  }
+
+  const missing = [
+    ["project_id", serviceAccount.project_id || process.env.FIREBASE_PROJECT_ID],
+    ["client_email", serviceAccount.client_email],
+    ["private_key", serviceAccount.private_key]
+  ].filter(([, value]) => typeof value !== "string" || !value.trim()).map(([name]) => name);
+
+  if (missing.length) {
+    throw new Error(`Firebase Admin service-account credentials are incomplete. The JSON is missing: ${missing.join(", ")}. In Netlify, FIREBASE_SERVICE_ACCOUNT_JSON must contain the entire JSON key downloaded from Firebase Console → Project settings → Service accounts → Generate new private key. Do not use the web-app firebaseConfig object.`);
+  }
+
+  return {
+    ...serviceAccount,
+    project_id: serviceAccount.project_id || process.env.FIREBASE_PROJECT_ID
+  };
 };
 
 export function firebaseAdmin({ optional = false } = {}) {
@@ -21,10 +54,15 @@ export function firebaseAdmin({ optional = false } = {}) {
     if (optional) return null;
     throw new Error("Firebase Admin is not configured. Add FIREBASE_SERVICE_ACCOUNT_JSON to Netlify environment variables.");
   }
-  app = admin.apps.length ? admin.app() : admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
-    projectId: serviceAccount.project_id || process.env.FIREBASE_PROJECT_ID
-  });
+  try {
+    app = admin.apps.length ? admin.app() : admin.initializeApp({
+      credential: admin.credential.cert(serviceAccount),
+      projectId: serviceAccount.project_id || process.env.FIREBASE_PROJECT_ID
+    });
+  } catch (error) {
+    console.error("Firebase Admin initialization failed:", error?.message || error);
+    throw new Error("Firebase Admin could not initialize. Recheck FIREBASE_SERVICE_ACCOUNT_JSON in Netlify: it must be the complete service-account JSON for the same Firebase project as FIREBASE_PROJECT_ID.");
+  }
   return { admin, db: admin.firestore(), auth: admin.auth() };
 }
 
