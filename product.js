@@ -6,7 +6,8 @@
   let quantity = 1;
   let selectedSize = "";
   let activeImage = 0;
-  const shirtPrice = 350;
+  const shirtPrice = isSweatshirt ? 700 : 350;
+  const euroPrice = isSweatshirt ? 55 : 40;
   const imageFor = (c, back=false) => isSweatshirt
     ? `images/sweatshirt-statement-${c}.webp`
     : `images/shirt-${c}-${back ? "back" : "front"}.jpeg`;
@@ -37,7 +38,7 @@
   if (isSweatshirt) {
     document.title = `${title} | BORNTOFLEX`;
     $("#productBrand").textContent = "BORNTOFLEX";
-    $("#productPriceLine").hidden = true;
+    $("#productPrice").textContent = `GH₵${shirtPrice} / €${euroPrice}`;
     $("#productTotalLine").hidden = true;
     $("#sizeSelector").hidden = true;
     $("#quantityRow").hidden = true;

@@ -158,4 +158,36 @@
       event.target.reset();
     }
   });
+
+  // Persistent English / Dutch storefront language selector.
+  const translations = {
+    "New Arrivals":"Nieuw binnen","Clothing":"Kleding","Shirts":"Shirts","Sweatshirts":"Sweatshirts","Our Story":"Ons verhaal",
+    "Shop the collection":"Bekijk de collectie","Shop all":"Alles bekijken","Customer Care":"Klantenservice","Explore":"Ontdek",
+    "About":"Over ons","Contact":"Contact","Delivery information":"Bezorginformatie","Returns":"Retourneren",
+    "Signature Shirt":"Signature T-shirt","Statement Sweatshirt":"Statement-sweatshirt","White":"Wit","Black":"Zwart",
+    "Checkout":"Afrekenen","Enter your details for delivery.":"Vul je gegevens in voor bezorging.",
+    "Contact details":"Contactgegevens","Delivery address":"Bezorgadres","Email address":"E-mailadres","Phone number":"Telefoonnummer",
+    "First name":"Voornaam","Last name":"Achternaam","Street address":"Straat en huisnummer","City":"Plaats","Region":"Regio",
+    "Delivery":"Bezorging","Order summary":"Besteloverzicht","Back to shopping":"Terug naar de winkel",
+    "CONTINUE TO PAYMENT":"DOORGAAN NAAR BETALEN","Your shopping bag":"Je winkelmandje","Continue shopping":"Verder winkelen"
+  };
+  const languageControls = [...document.querySelectorAll(".site-language")];
+  const applyLanguage = language => {
+    document.documentElement.lang = language;
+    document.querySelectorAll("nav a, .footer-column h3, .footer-column a, .product-name, .product-colour, .checkout-section h2, .checkout-section label, .checkout-heading>p:last-child, .checkout-heading h1, .order-summary h2, .pay-button").forEach(el => {
+      if (!el.dataset.originalText) el.dataset.originalText = el.textContent.trim();
+      const original = el.dataset.originalText;
+      const translated = translations[original];
+      if (translated) {
+        const textNode = [...el.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+        if (textNode) textNode.textContent = textNode.textContent.replace(original, translated);
+        else if (el.children.length === 0) el.textContent = translated;
+      }
+    });
+    languageControls.forEach(control => control.value = language);
+    localStorage.setItem("btf-language", language);
+  };
+  const savedLanguage = localStorage.getItem("btf-language") || "en";
+  languageControls.forEach(control => control.addEventListener("change", () => applyLanguage(control.value)));
+  if (savedLanguage === "nl") applyLanguage("nl");
 })();
